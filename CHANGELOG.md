@@ -20,3 +20,10 @@
 - **Change** Added [Stage 5A — Simpler daily operation](proposals/stage-5a.md) and linked it from the README. The draft covers switching computers, natural requests, approval boundaries, verification, record keeping and later acceptance criteria.
 - **Verification** Checked the decision reference, document links, all five roles, eight request examples, four affected source groups and six acceptance scenarios. This was a document check only. Operational behavior remains untested.
 - **Recovery** Compare this draft with DEV-0002 to isolate its files. Revise or withdraw the proposal in a later development commit while retaining the agreed direction unless Michael changes it.
+
+## DEV-0004 | 2026-12-18 | Incorporate nine preferences into Stage 5A Draft 2
+
+- **Decision** Michael selected nine preferences for everyday requests, permissions and interruptions. They guide the development proposal only. Operational roles and holds remain unchanged.
+- **Change** Updated [Stage 5A Draft 2](proposals/stage-5a.md) and its README link. Defined direct reviews, related saves, immediate repair offers, grouped choices, separate approval for extra work, outage notices, milestone updates and pause-before-clarification behavior.
+- **Verification** Matched all nine preferences to nine acceptance scenarios. Checked the five roles, existing holds, Markdown tables and revision links. No operational tests were run.
+- **Recovery** [Draft 1 at DEV-0003](https://github.com/mafmmore-web/JARVIS-Development/blob/ab4b1fbd0fee8941d249a996e686ca4f64a4c329/proposals/stage-5a.md) remains available. Make any correction in a new development commit and preserve this entry.

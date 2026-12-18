@@ -6,7 +6,7 @@ This private workspace holds development proposals, decisions and changes. Opera
 
 ## Proposals
 
-- [Stage 5A — Simpler daily operation](proposals/stage-5a.md) · Draft for review. The desktop-first direction is recorded in DEV-0002.
+- [Stage 5A — Simpler daily operation](proposals/stage-5a.md) · Draft 2 for review. DEV-0004 adds nine everyday preferences to the desktop-first direction in DEV-0002.
 
 ## How the log works
 

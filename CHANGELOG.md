@@ -48,3 +48,10 @@
 - **Change** Added [Stage 5C Draft 1](proposals/stage-5c.md) and its README link. Ten supervised exercises cover daily work, permissions, interruptions and fresh-conversation recovery. The proposal separates save coverage from acceptance and reserves independent release preservation for Stage 5D.
 - **Verification** Checked all 18 preference references, ten exercises and pass criteria, four save outcomes, five roles, tables and local links. Both earlier drafts remain unchanged. No operational exercises were run.
 - **Recovery** Compare DEV-0007 with DEV-0006 to isolate the proposal, allowlist, README and log changes. Record revisions in a new development commit.
+
+## DEV-0008 | 2026-12-18 | Incorporate ten preferences into Stage 5C Draft 2
+
+- **Decision** Michael selected all ten practical acceptance preferences and requested explicit hard-coded enforcement and link verification criteria. These are development requirements for review. Operational JARVIS 3.1 remains outside scope.
+- **Change** Updated [Stage 5C Draft 2](proposals/stage-5c.md) and the README. The exercises require proof of blocked and authorized actions across available tools, correct links and rule application, proactive save advice, safe recovery, host checks, concise stop reports and one verified isolated recovery run.
+- **Verification** Matched all ten preferences to their pass criteria. Checked the 18 earlier preference references, tables, local links and historical Git targets. Stage 5A and 5B remain unchanged. No live links, controls or operational exercises were tested.
+- **Recovery** [Draft 1 at DEV-0007](https://github.com/mafmmore-web/JARVIS-Development/blob/2b99a79283bd71f1d1d3437282093fc20077719f/proposals/stage-5c.md) remains available. Record any correction in a new development commit.

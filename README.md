@@ -4,6 +4,10 @@
 
 This private workspace holds development proposals, decisions and changes. Operational JARVIS runs separately. Nothing here deploys automatically.
 
+## Proposals
+
+- [Stage 5A — Simpler daily operation](proposals/stage-5a.md) · Draft for review. The desktop-first direction is recorded in DEV-0002.
+
 ## How the log works
 
 Each change has one DEV number. The log explains the decision, result, evidence and recovery steps. The matching Git commit records the files, author, time and previous version. A record for a draft preserves the draft's status. It grants no operational authority.

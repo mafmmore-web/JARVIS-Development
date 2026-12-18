@@ -8,3 +8,5 @@
 !/.githooks/
 !/.githooks/commit-msg
 !/.githooks/pre-push
+!/proposals/
+!/proposals/stage-5a.md

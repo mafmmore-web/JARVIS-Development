@@ -1,0 +1,42 @@
+#!/bin/sh
+# Check the staged log, including the initial commit. Leave worktree files alone.
+set -eu
+reject() {
+    echo "Development log: $*" >&2
+    exit 1
+}
+
+old='# Development log'
+if git rev-parse --verify -q HEAD >/dev/null; then
+    old=$(git show HEAD:CHANGELOG.md) || reject "Cannot read the previous log."
+fi
+current=$(git show :CHANGELOG.md) || reject "Stage CHANGELOG.md with this change."
+newline='
+'
+case "$current" in
+    "$old"$newline*) ;;
+    *) reject "Append one new record without rewriting earlier entries." ;;
+esac
+
+entry=${current#"$old"}
+next=$(printf '%s\n' "$old" | awk '/^## DEV-/ { n++ } END { printf "DEV-%04d", n+1 }')
+printf '%s\n' "$entry" | awk -v id="$next" '
+    /^[[:space:]]*$/ { next }
+    /^## / {
+        if (++headers != 1 || $1 " " $2 != "## " id ||
+            $0 !~ /^## DEV-[0-9]+ \| [0-9]{4}-[0-9]{2}-[0-9]{2} \| [^[:space:]]/) bad=1
+        next
+    }
+    /^- \*\*Decision\*\* [^[:space:]]/     { decision++; next }
+    /^- \*\*Change\*\* [^[:space:]]/       { change++; next }
+    /^- \*\*Verification\*\* [^[:space:]]/ { checks++; next }
+    /^- \*\*Recovery\*\* [^[:space:]]/     { recovery++; next }
+    { bad=1 }
+    END { exit (bad || headers!=1 || decision!=1 || change!=1 || checks!=1 || recovery!=1) }
+' || reject "Expected $next with the four fields shown in README.md."
+
+subject=$(head -n 1 "$1")
+case "$subject" in
+    "$next "[![:space:]]*) ;;
+    *) reject "Start the commit subject with '$next ' followed by a summary." ;;
+esac

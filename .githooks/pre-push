@@ -1,0 +1,7 @@
+#!/bin/sh
+# Reject a mistaken remote before sending development commits.
+set -eu
+if [ "$1" != origin ] || [ "$2" != 'git@github.com:mafmmore-web/JARVIS-Development.git' ]; then
+    echo "Development pushes must use the JARVIS-Development origin." >&2
+    exit 1
+fi

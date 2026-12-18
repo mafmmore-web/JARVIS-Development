@@ -7,6 +7,7 @@ This private workspace holds development proposals, decisions and changes. Opera
 ## Proposals
 
 - [Stage 5A — Simpler daily operation](proposals/stage-5a.md) · Draft 2 for review. DEV-0004 adds nine everyday preferences to the desktop-first direction in DEV-0002.
+- [Stage 5B — Comprehensive Saving and Recovery](proposals/stage-5b.md) · Draft 1 for review. DEV-0005 describes save coverage, recovery cutoffs and how to resume safely.
 
 ## How the log works
 

@@ -27,3 +27,10 @@
 - **Change** Updated [Stage 5A Draft 2](proposals/stage-5a.md) and its README link. Defined direct reviews, related saves, immediate repair offers, grouped choices, separate approval for extra work, outage notices, milestone updates and pause-before-clarification behavior.
 - **Verification** Matched all nine preferences to nine acceptance scenarios. Checked the five roles, existing holds, Markdown tables and revision links. No operational tests were run.
 - **Recovery** [Draft 1 at DEV-0003](https://github.com/mafmmore-web/JARVIS-Development/blob/ab4b1fbd0fee8941d249a996e686ca4f64a4c329/proposals/stage-5a.md) remains available. Make any correction in a new development commit and preserve this entry.
+
+## DEV-0005 | 2026-12-18 | Propose comprehensive saving and recovery
+
+- **Decision** Michael requested a development-only Stage 5B proposal incorporating the desktop-first direction and nine Stage 5A preferences. No operational adoption, test, backup or restoration was authorized.
+- **Change** Added [Stage 5B Draft 1](proposals/stage-5b.md) and linked it from the README. It defines manual save scope, selective coordination, four outcomes, source-specific recovery coverage, fresh-conversation recovery and future acceptance criteria.
+- **Verification** Reviewed the nine preferences against the proposal and its nine future exercises. Checked links, table structure, the seven save steps, five recovery steps and four outcomes. Stage 5A Draft 2 remains unchanged. These checks cover the document only.
+- **Recovery** Compare DEV-0005 with DEV-0004 to isolate the proposal, allowlist, README and log changes. Record revisions in a new development commit and retain this draft in Git history.

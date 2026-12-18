@@ -55,3 +55,10 @@
 - **Change** Updated [Stage 5C Draft 2](proposals/stage-5c.md) and the README. The exercises require proof of blocked and authorized actions across available tools, correct links and rule application, proactive save advice, safe recovery, host checks, concise stop reports and one verified isolated recovery run.
 - **Verification** Matched all ten preferences to their pass criteria. Checked the 18 earlier preference references, tables, local links and historical Git targets. Stage 5A and 5B remain unchanged. No live links, controls or operational exercises were tested.
 - **Recovery** [Draft 1 at DEV-0007](https://github.com/mafmmore-web/JARVIS-Development/blob/2b99a79283bd71f1d1d3437282093fc20077719f/proposals/stage-5c.md) remains available. Record any correction in a new development commit.
+
+## DEV-0009 | 2026-12-18 | Propose Stage 5D release and preservation
+
+- **Decision** Michael requested a development proposal carrying forward the 28 preferences from Stages 5A, 5B and 5C. The release threshold, storage arrangement and refresh rules remain proposals. No release, storage destination or transfer was authorized.
+- **Change** Added [Stage 5D Draft 1](proposals/stage-5d.md) and linked it from the README. It separates acceptance from activation and defines the evidence, private baseline, independent copy, verification without Google, major changes and rollback procedure.
+- **Verification** Reviewed all 28 preferences against the draft. Checked the six release steps, four independent verification steps, five roles, coverage outcomes, tables, local links and Git history references. Earlier drafts are unchanged. No operational tests, archive creation or transfer took place.
+- **Recovery** Compare DEV-0009 with DEV-0008 to isolate the proposal, allowlist, README and log changes. Revise or withdraw the proposal in a new logged commit.

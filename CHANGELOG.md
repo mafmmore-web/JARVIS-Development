@@ -41,3 +41,10 @@
 - **Change** Updated [Stage 5B Draft 2](proposals/stage-5b.md) and the README. Added milestone reminders, coverage times, concise decision summaries, deferred laptop checks, receipt repair, one follow-up pass, recovery briefings, selective restoration and independent release preservation.
 - **Verification** Matched all nine preferences to proposed acceptance criteria. Checked document links, tables, all four coverage outcomes and unchanged Stage 5A content. No operational exercises were run.
 - **Recovery** [Draft 1 at DEV-0005](https://github.com/mafmmore-web/JARVIS-Development/blob/9c5973c8e7ec34245eda3137415fd7b63953e28b/proposals/stage-5b.md) is preserved. Use a new logged commit for corrections.
+
+## DEV-0007 | 2026-12-18 | Propose Stage 5C practical acceptance
+
+- **Decision** Michael requested a development-only acceptance proposal based on the desktop-first direction and the 18 preferences from Stages 5A and 5B. The proposed exercises and verdicts remain open for review.
+- **Change** Added [Stage 5C Draft 1](proposals/stage-5c.md) and its README link. Ten supervised exercises cover daily work, permissions, interruptions and fresh-conversation recovery. The proposal separates save coverage from acceptance and reserves independent release preservation for Stage 5D.
+- **Verification** Checked all 18 preference references, ten exercises and pass criteria, four save outcomes, five roles, tables and local links. Both earlier drafts remain unchanged. No operational exercises were run.
+- **Recovery** Compare DEV-0007 with DEV-0006 to isolate the proposal, allowlist, README and log changes. Record revisions in a new development commit.

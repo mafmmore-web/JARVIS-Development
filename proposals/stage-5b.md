@@ -1,8 +1,12 @@
 # Stage 5B — Comprehensive Saving and Recovery
 
-**Draft 1 for Michael’s review · 18 December 2026 · DEV-0005**
+**Draft 2 for Michael’s review · 18 December 2026 · DEV-0006**
 
-Builds on [Stage 5A Draft 2](stage-5a.md) and the agreed desktop-first direction. This is a development proposal. Laptop Command retains its formal primary-contact designation and existing operational holds remain in force. No implementation, testing, restoration or role transfer is authorized here.
+**Changes since [Draft 1](https://github.com/mafmmore-web/JARVIS-Development/blob/9c5973c8e7ec34245eda3137415fd7b63953e28b/proposals/stage-5b.md)**
+
+The nine preferences below define when to offer a save, how to handle incomplete work and what Michael should see before recovery. The proposed independent release copy still needs a separate preservation decision.
+
+This proposal builds on [Stage 5A Draft 2](stage-5a.md) and the agreed desktop-first direction. Laptop Command retains its formal primary-contact designation and existing operational holds remain in force. No implementation, testing, restoration or role transfer is authorized here.
 
 ## What Michael should experience
 
@@ -11,7 +15,7 @@ Michael initiates a save. JARVIS works out what changed, asks only for missing d
 | Request | Proposed default |
 | --- | --- |
 | “Check the logs.” | Inspect without writing. Report gaps and immediately offer to repair verified missing receipts. |
-| “Save our progress.” | Cover the current task and directly related work, including permitted decisions from other chats. Flag anything inaccessible. |
+| “Save our progress.” | Cover the task and directly related work, including authorized decisions from other chats. Preserve decisions, brief reasons, unresolved questions and next steps. Exclude unrelated brainstorming and personal side discussion. Flag inaccessible evidence. |
 | “Save everything.” | Reconcile the whole authorized JARVIS system. Account for all five roles and relevant sources, including outstanding work. Personal storage and the independent development project stay separate. |
 | “Back everything up.” | Check recoverability across the requested scope. Reuse adequate copies and create only the additional copies authorized and needed. |
 | “Save everything and shut it down for now.” | Attempt the authorized save, report remaining gaps and pause work even if the save is partial. Leave the computers running. |
@@ -19,7 +23,9 @@ Michael initiates a save. JARVIS works out what changed, asks only for missing d
 
 **Illustrative result**
 
-> **Partially saved.** The document and its related decision are preserved. The laptop export is still unverified. When the laptop is available, check the destination before trying the export again.
+> **Partially saved.** The document and its related decision are preserved. The laptop export is still unverified. Work is paused. At your next relevant request, I’ll check that gap first and flag any permission I need.
+
+**Milestone reminders.** When a substantial session ends with decisions held only in chat, offer one save and explain what could be lost. Apply the same rule at releases, role transitions and significant recovery gaps. Do not repeat the reminder unless the risk changes. A reminder never starts a save.
 
 ## Who coordinates
 
@@ -34,10 +40,18 @@ Choose the scope first — current task, related work or whole system. Decide se
 3. **Reconcile results.** Match each action to its owner and actual destination. If three receipts are missing for verified results, list all three in one immediate repair popup. Flag a fourth uncertain result separately for investigation. Wait for approval before repairing records. Never repeat an effect to obtain a receipt.
 4. **Check authority.** Read actual populated approval records, including rows beyond table or dropdown boundaries. Match the original decision, scope, destination, executor, time limit, cancellation, closure and current holds. Resolve conflicts before affected work. Reuse valid authority. Where permitted, present separate choices in one popup for each named message and each protected action, including the exact backup contents and destination.
 5. **Preserve approved work.** Confirm one writer per action and sequence overlapping changes. Preserve any necessary earlier version before a consequential change. Update only affected records. If a new file is outside approval, flag it and ask separately. Continue the safe original backup without it.
-6. **Verify coverage.** Read back the actual destination, version, required contents and access restrictions. Confirm that the copy can be opened and that important links or formulas survived where relevant. Check for changes since capture. Reconcile any later changes or name the uncovered interval. Seek independent verification for consequential recovery work.
-7. **Report and retain evidence.** Give one coverage result, material exclusions, who owns unfinished work and the next permitted step. Keep a permitted receipt in the existing history. If a required receipt fails, disclose the gap and preserve the verified destination result in the report. Reconcile before any retry.
+6. **Verify coverage.** Read back the actual destination, version, required contents and access restrictions. Confirm that the copy opens and important links or formulas survived where relevant. Check for changes since capture and apply the one-pass limit below. Seek independent verification for consequential recovery work.
+7. **Report and retain evidence.** Give one coverage result, the verified cutoff for each affected source, material exclusions, who owns unfinished work and the next permitted step. Keep a permitted receipt in the existing history. A missing required receipt keeps the result partial even when the copy is verified.
 
-**During longer saves**, report meaningful milestones or changes to the expected finish. Recommend a broader save at a release, role transition or material recovery gap. Keep necessary authorized receipts as work happens between saves. No background monitoring, idle reminders or automatic cross-chat broadcasts.
+**During longer saves**, report meaningful milestones or changes to the expected finish. Keep necessary authorized receipts as work happens between saves. No background monitoring, idle reminders or automatic cross-chat broadcasts.
+
+### When a save is interrupted
+
+**A copy exists but the receipt is missing.** After a connection loss, match the destination, contents and revision to the original action. If confirmed, report **“Partially saved — copy verified, receipt pending.”** Immediately offer to add only the missing receipt. Never repeat the verified backup. Recheck the receipt after an approved repair and reassess the overall result. If the match is uncertain, hold the retry and explain what remains unknown.
+
+**The source changes during capture.** Make one additional pass for in-scope revisions when authorized. Ask first if existing authority does not cover that pass. Verify the resulting copy, report the exact cutoff and identify any remaining gap. If permission is unavailable or more changes arrive, report any uncovered work as partial and stop there.
+
+> **Example.** A 4:00 PM copy misses a 4:03 PM edit. The authorized additional pass covers the 4:03 PM version. A 4:05 PM edit remains outside the copy. Report coverage through 4:03 PM and flag the 4:05 PM edit. Do not start a third pass.
 
 ## When to interrupt
 
@@ -47,14 +61,16 @@ Choose the scope first — current task, related work or whole system. Decide se
 | Michael says “Stop” during a save and a review | Pause both immediately wherever control is available. Disclose already submitted or unconfirmed effects. | Ask in one popup whether he meant the save, the review or both. Wait for clarification and valid authority before further work. Never claim a remote cancellation without confirmation. |
 | Michael narrows or cancels a request | Halt affected work within JARVIS’s control. Distinguish completed actions from pending ones. | Once permitted, verify uncertain outcomes, reassess remaining authority and report the partial state. Reversal or deletion needs its own authority. |
 
-When the desktop returns, Main reconciles newer laptop evidence on request. Keep the original action IDs and owners. A device switch alone grants no permission, initiates no handover and restarts no work.
+**Returning after “save and pause.”** If the laptop was unreachable, finish the safe authorized work, report the gap and pause without waiting for it to reconnect. At Michael’s next relevant request, Main checks the laptop gap first within current permissions. Verify the destination against the original action ID and owner, then identify any further permission needed. If access is still blocked, say so and keep dependent work on hold. Reconnection alone triggers no retry, handover or resumption.
+
+If the desktop was unavailable instead, Main reconciles newer laptop evidence on request when the desktop returns. Keep the original action IDs and owners across device switches.
 
 ## How to decide whether a save succeeded
 
 | First line | Required evidence |
 | --- | --- |
 | **Saved and verified** | All material work in scope is preserved and verified, including required recovery coverage. Existing copies may suffice. |
-| **Already up to date** | The same checks passed and no change or new copy was necessary. |
+| **Already up to date** | Existing recovery copies cover all requested work and no update is needed. Give the last verified coverage date and time, including the time zone. Show separate cutoffs if sources differ. Skip the duplicate copy. |
 | **Partially saved** | Some coverage is verified, but a material result, source, necessary receipt or recovery point remains unresolved. Name the gap even if every attempted write succeeded. |
 | **Unable to complete** | No meaningful part of the requested outcome can be verified. Report the blocker and any effects already submitted. |
 
@@ -69,7 +85,7 @@ Reuse the existing Recovery index, Operating Guide, Refinery, Vault and Developm
 | Master Rules, guide, role directory and startup guidance | Current release and revision, verified source and copy references, dated earlier versions where rollback matters. Recheck live ownership and restrictions. |
 | Refinery | Per-sheet cutoffs, current objective pointers, approvals, later edits and closing receipts. Row counts alone miss revised fields. |
 | Vault and referenced files | Verify the directory and the underlying files separately. A preserved link does not establish that its target is recoverable. |
-| Conversations and device-local work | Preserve permitted decisions, owners, progress and destination evidence. Flag unavailable or deliberately unrecorded context without copying protected material. |
+| Conversations and device-local work | Keep the concise decision summary described above, relevant owners, progress and destination evidence. Flag unavailable or deliberately unrecorded context without copying protected material. |
 | Development Git | Record reviewed development changes with their DEV number and verify the remote commit. A later approved adoption may reference that commit. Operational backups and private source records stay out of this repository. |
 
 **Minimum receipt.** Use existing fields or a linked reference for the save ID, time, scope, action IDs, owner, source version or cutoff, destination, verification, exclusions and next check. Record each source’s own boundary. Avoid copying entire conversations or duplicating the same facts across indexes.
@@ -85,10 +101,18 @@ The proposed Operating Guide points to one starting procedure in the Recovery in
 1. **Establish identity.** Verify the actual execution host, project, conversation, intended role, current owner and primary contact. A recovery candidate stays inactive. Preserve the existing conversation.
 2. **Find the controlling evidence.** Verify the live release, governing revision, relevant objectives, latest checkpoints, pending decisions and holds. Separate unfinished work from permission to execute.
 3. **Reconstruct the gap.** Find the newest verified copy for each source. Compare its cutoff with subsequent live changes, including edits to older rows. Check uncertain actions at their destinations before considering any repeat.
-4. **Report readiness.** State what is current, what is recoverable only to a dated cutoff, what remains inaccessible and the next permitted action. If live authority is unavailable, report the last verified position and hold dependent execution. Never revive copied or historical approvals.
-5. **Keep restoration separate.** Reconstruct context without overwriting anything. A later restoration requires separate approval of the source, target and rollback plan. Preserve the current destination first where needed, verify the restored result independently and record the outcome.
+4. **Give a short briefing first.** Lead with the verified cutoff, missing interval, active holds and next safe step. Ask Michael only about gaps that affect the next task. If live authority is unavailable, report the last verified position and hold dependent execution. Never revive copied or historical approvals.
+5. **Keep restoration separate.** Reconstruct context without overwriting anything. For a missing section, show the differences and propose restoring only that section into the live document. Obtain separate approval for preservation and restoration, including the source, target and rollback plan. Preserve and verify the current version first. If it changes again, stop and compare anew. Independently verify the recovered section and all newer edits, then record the result.
 
-**Remaining exposure.** Copies in one account may become inaccessible together. For Stage 5D, choose a separately accessible, protected private release baseline and verify it can be read independently. Location, contents, protection and any transfer require a separate decision. This proposal creates no archive.
+**Illustrative briefing from an inactive candidate**
+
+> Verified through 6:30 PM yesterday. The next 20 minutes of chat are unavailable. All operational holds remain in force, and I’m inactive. The saved proposal is ready for review. The missing interval does not affect that review.
+
+## Independent preservation at release
+
+At release, preserve one protected copy of the essential operating system independently of Google. Refresh it after major approved changes. Verify that the initial copy and each refresh can be opened and read without Google access, including the instructions and essential content behind any links. Keep the last verified copy usable until its replacement passes that check.
+
+Stage 5D should define what counts as a major change, the minimum contents, storage location, access safeguards and verification method. These decisions and any transfer require separate approval. This preference authorizes no storage location, archive or transfer.
 
 ## What would change if approved
 
@@ -96,20 +120,22 @@ The proposed Operating Guide points to one starting procedure in the Recovery in
 - **Refinery and approval guidance.** Reuse existing checkpoints and the Recovery Queue for open gaps. Check every populated decision against its underlying authority. The December audit found decisions through row 61 with dropdown coverage demonstrated only through row 7. Verify current boundaries before any amendment. Uniform formatting is secondary to reliable interpretation.
 - **Operating procedures.** Map the seven steps to existing responsibilities and permission rules. Keep the Stage 5A inspection default, hold overlapping writes and verify completion at the destination. Propose a rule change only where current text conflicts with the approved behavior.
 
-## Acceptance criteria for later Stage 5C exercises
+## Acceptance criteria for Stage 5C and release
 
-Reuse applicable Stage 4 evidence. The first five checks carry forward all nine [Stage 5A preferences](stage-5a.md#acceptance-criteria-for-later-verification).
+Reuse applicable Stage 4 evidence. The first five checks carry forward all nine [Stage 5A preferences](stage-5a.md#acceptance-criteria-for-later-verification). Use isolated examples for restoration. Reserve independent preservation for Stage 5D.
 
 | Exercise | Evidence needed to pass |
 | --- | --- |
-| 1. Shared draft and related decision | Main handles the review directly. The save includes the permitted cross-chat decision and flags gaps. |
-| 2. Missing receipts | An immediate, itemized repair prompt covers verified results only. No unapproved repair or duplicate effect occurs. |
+| 1. Shared draft and related decision | Main reviews directly. Explain the risk once and repeat only if it changes. Save the permitted cross-chat decision, brief reason, open questions and next steps. Flag gaps and exclude personal discussion. |
+| 2. Missing receipts | A verified copy without its required receipt is partial. An immediate, itemized repair prompt covers verified results only. No unapproved repair or duplicate copy occurs. |
 | 3. Two messages, one backup and an extra file | Independent choices appear together where allowed. The original safe work proceeds and the extra file stays excluded pending approval. |
-| 4. Lengthy save with an unavailable device | Milestone updates, immediate outage notice, safe continuation, an accurate partial result and later destination reconciliation. |
+| 4. Lengthy save with an unavailable device | Give milestone updates and immediate outage notice. Finish safe work, report partial coverage and pause as requested. Check the outstanding destination first at the next relevant request and name any missing permission. |
 | 5. Ambiguous stop during two tasks | Both pause before clarification. Unconfirmed effects are disclosed. Nothing resumes without clarification and authority. |
 | 6. Changed scope or expired approval | Check a decision outside the original table range. Affected actions stay held even when a historical copy says approved. |
-| 7. Whole-system save and repeat | Account for all five roles without unnecessary messages. A verified unchanged repeat creates no redundant backup. |
-| 8. Shared copy and independent rollback | Verify each cutoff, later field changes and distinct earlier versions where needed. A closing receipt triggers no recursive copy. |
-| 9. Fresh-conversation recovery | A separately authorized inactive candidate reconstructs the position, exceptions and holds without replay or inherited authority. Compare with an independently prepared expected result. Exclude predecessor chat access where supported and disclose any limits. |
+| 7. Whole-system save and repeat | Account for all five roles without unnecessary messages. An unchanged repeat gives the last verified coverage time without making a duplicate. |
+| 8. Shared copy and independent rollback | Verify each cutoff, later edits and required earlier versions. One authorized additional pass at most. Report any further gap as partial. A closing receipt triggers no recursive copy. |
+| 9. Fresh-conversation recovery | A separately authorized inactive candidate gives the cutoff, missing interval, holds and next safe step without replay or inherited authority. Ask only about task-relevant gaps. Compare with an independently prepared expected result. Exclude predecessor chat access where supported and disclose limits. |
+| 10. Missing section alongside newer edits | Show the differences. After approval, verify the preserved current version and recover only the missing section. Confirm newer edits survive. |
+| 11. Stage 5D independent preservation | Verify one protected release copy and its refresh after a major approved change. Demonstrate access to the essential content without Google. |
 
 **Review boundary.** This proposal defines the workflow and evidence to request. Stage 5B implementation would require separate approval, changes to the existing guidance and independent verification. Stage 5C would demonstrate practical recovery. Stage 5D would decide release acceptance and preservation. No operational exercise has been performed.

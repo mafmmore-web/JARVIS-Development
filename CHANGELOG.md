@@ -34,3 +34,10 @@
 - **Change** Added [Stage 5B Draft 1](proposals/stage-5b.md) and linked it from the README. It defines manual save scope, selective coordination, four outcomes, source-specific recovery coverage, fresh-conversation recovery and future acceptance criteria.
 - **Verification** Reviewed the nine preferences against the proposal and its nine future exercises. Checked links, table structure, the seven save steps, five recovery steps and four outcomes. Stage 5A Draft 2 remains unchanged. These checks cover the document only.
 - **Recovery** Compare DEV-0005 with DEV-0004 to isolate the proposal, allowlist, README and log changes. Record revisions in a new development commit and retain this draft in Git history.
+
+## DEV-0006 | 2026-12-18 | Incorporate nine preferences into Stage 5B Draft 2
+
+- **Decision** Michael selected nine preferences for routine saves, interruptions and recovery. This development proposal grants no operational authority or permission to preserve or restore live data.
+- **Change** Updated [Stage 5B Draft 2](proposals/stage-5b.md) and the README. Added milestone reminders, coverage times, concise decision summaries, deferred laptop checks, receipt repair, one follow-up pass, recovery briefings, selective restoration and independent release preservation.
+- **Verification** Matched all nine preferences to proposed acceptance criteria. Checked document links, tables, all four coverage outcomes and unchanged Stage 5A content. No operational exercises were run.
+- **Recovery** [Draft 1 at DEV-0005](https://github.com/mafmmore-web/JARVIS-Development/blob/9c5973c8e7ec34245eda3137415fd7b63953e28b/proposals/stage-5b.md) is preserved. Use a new logged commit for corrections.

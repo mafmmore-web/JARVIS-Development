@@ -16,6 +16,7 @@
 !/proposals/stage-5-review.md
 !/beta/
 !/beta/README.md
+!/beta/RESULTS.md
 !/beta/core.mjs
 !/beta/worker.mjs
 !/beta/server.mjs

@@ -83,3 +83,10 @@
 - **Change** Added the [local console, command line and tests](beta/README.md). Two worker processes share a single-use approval, a durable claim and a fixed synthetic destination. Recovery reconciles the actual copy before separately approved receipt repair. An independent reader verifies both the evidence and Git build.
 - **Verification** Preview checks covered denied writes, the worker race, both crash points, recovery and browser controls. The final build withheld a write before its files were committed. Strict full-suite and Git verification require the committed revision. The separate laptop model is not a physical two-host test.
 - **Recovery** Stop the local process and retain the ignored samples for inspection. Compare with DEV-0011. Record corrections in a new commit. No operational rollback is involved.
+
+## DEV-0013 | 2026-12-18 | Record isolated acceptance and laptop evidence checks
+
+- **Decision** Preserve the post-commit results for the authorized prototype. These results apply to the synthetic beta and do not grant release or activation authority.
+- **Change** Added [the acceptance report](beta/RESULTS.md) for [build DEV-0012](https://github.com/mafmmore-web/JARVIS-Development/commit/be92d2bda6dde731d42caa9556a9bfa5ff375e5b) with reproducible checks, interrupted-run evidence and limits of the two local routes.
+- **Verification** All four scenarios passed. The clean committed build passed 20 automated checks, eight additional races and browser checks. The laptop separately tested an in-memory model and verified supplied synthetic evidence including a one-byte negative control. It did not run a distributed race. The tested commit and tree were verified on private GitHub.
+- **Recovery** Use the linked build and report to repeat the suite with fresh samples. Retain the original result and append corrections in a later record. No runtime code changed in this entry.

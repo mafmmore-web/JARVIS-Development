@@ -10,7 +10,7 @@ This private workspace holds development proposals, decisions and changes. Opera
 
 ## Run the isolated beta
 
-Open [Start-JARVIS-Beta.cmd](Start-JARVIS-Beta.cmd) on Windows or run `node beta/server.mjs` from this directory. The [quick start and four scenarios](beta/README.md) use only synthetic workbooks and two local workers. The laptop route is simulated.
+Follow the [one-time Windows enrollment and operator guide](beta/README.md) before opening [Start-JARVIS-Beta.cmd](Start-JARVIS-Beta.cmd). DEV-0016 binds synthetic backups and receipt repairs to the enrolled computer. The browser cannot issue approvals.
 
 [Verified beta results](beta/RESULTS.md) · DEV-0013 records the four scenario outcomes, repeated races and independent laptop evidence check for build DEV-0012.
 

@@ -5,11 +5,13 @@ import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
+import { matches, validGrant, validReceipt } from './device.mjs';
+
 const beta = import.meta.dirname;
 const runs = join(beta, '.runs');
 const runtime = [
   'core.mjs', 'worker.mjs', 'verify.mjs', 'cli.mjs', 'server.mjs', 'index.html',
-  'test.mjs', 'integration.test.mjs',
+  'test.mjs', 'integration.test.mjs', 'device.mjs', 'operator.mjs', 'device.test.mjs',
 ];
 const uuid = value => typeof value === 'string' &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value);
@@ -49,7 +51,7 @@ export function verifyBuild(revision) {
 }
 
 function validUse(grant, kind, action, receipt) {
-  return grant && uuid(grant.id) && grant.kind === kind && grant.action_id === action.id &&
+  return grant && validGrant(action,grant) && uuid(grant.id) && grant.kind === kind && grant.action_id === action.id &&
     grant.sha256 === action.sha256 && grant.revision === action.revision &&
     grant.revoked_at === null && timestamp(grant.issued_at) && timestamp(grant.expires_at) &&
     timestamp(grant.used_at) && grant.issued_at <= grant.used_at && grant.used_at < grant.expires_at &&
@@ -68,10 +70,10 @@ function checkLedger(db, dirId, result) {
   if (commitId(action.revision)) result.revision = action.revision;
   if (uuid(receipt.id)) result.receiptId = receipt.id;
   if (action.id !== dirId || action.state !== 'verified' || !timestamp(action.claimed_at) ||
-      !['desktop', 'laptop'].includes(action.route)) {
+      !matches(action,action.route)) {
     errors.push('Action identity, state, claim time or route is invalid.');
   }
-  if (!result.receiptId || receipt.action_id !== action.id || receipt.approval_id !== action.approval_id ||
+  if (!result.receiptId || !validReceipt(action,receipt) || receipt.action_id !== action.id || receipt.approval_id !== action.approval_id ||
       receipt.route !== action.route || receipt.sha256 !== action.sha256 || receipt.bytes !== action.bytes ||
       receipt.revision !== action.revision || !timestamp(receipt.created_at) ||
       receipt.created_at < action.claimed_at || receipt.created_at > Date.now()) {

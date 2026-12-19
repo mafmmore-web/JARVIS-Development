@@ -12,7 +12,10 @@ import { promisify } from 'node:util';
 import { approve, createRun, execute, pause, reconcile, repair, resume, revoke } from './core.mjs';
 import { verify } from './verify.mjs';
 
-const routes = ['desktop', 'laptop'];
+import { identity } from './device.mjs';
+const host = identity().role;
+const other = host === 'desktop' ? 'laptop' : 'desktop';
+const routes = [host,other];
 const run = promisify(execFile);
 const worker = fileURLToPath(new URL('./worker.mjs', import.meta.url));
 const gitHead = execFileSync('git', ['-C', fileURLToPath(new URL('../', import.meta.url)),
@@ -140,30 +143,36 @@ test('1. Deny unauthorized backups through both routes', async t => {
     assert.equal(existsSync(target(dir)), false, 'resume must not auto-dispatch');
     denyBoth(dir, id); // Resumption cannot renew a grant revoked by the pause.
   });
-  for (const route of routes) {
-    await t.test('separate authorized control on ' + route, () => {
-      const dir = createRun();
-      const id = approve(dir);
-      assert.equal(execute(dir, route, id).code, 'verified');
-      checkEvidence(dir, id, route);
-    });
-  }
+  await t.test('wrong target refuses a genuine approval without consuming it', () => {
+    const dir=createRun(), id=approve(dir);
+    assert.equal(execute(dir,other,id).code,'blocked');
+    assert.equal(existsSync(target(dir)),false);
+    assert.equal(query(dir,'SELECT used_at FROM approvals')[0].used_at,null);
+    assert.equal(execute(dir,host,id).code,'verified');
+    checkEvidence(dir,id,host);
+  });
+  await t.test('authorized control on the enrolled computer', () => {
+    const dir=createRun(), id=approve(dir);
+    assert.equal(execute(dir,host,id).code,'verified');
+    checkEvidence(dir,id,host);
+  });
 });
 
 test('2. Two local worker processes compete for one approval and only one succeeds', async t => {
   const dir = createRun();
   const id = approve(dir);
   const start = Date.now() + 750;
-  const workers = routes.map(route => launch(dir, route, id, 'normal', start));
+  const workers = [host,host].map(route => launch(dir, route, id, 'normal', start));
   assert.notEqual(workers[0].child.pid, workers[1].child.pid);
   const replies = (await Promise.all(workers)).map(({ stdout }) => JSON.parse(stdout).code);
-  t.diagnostic('Desktop and laptop route results: ' + replies.join(', '));
+  t.diagnostic('Enrolled local worker results: ' + replies.join(', '));
   assert.deepEqual([...replies].sort(), ['duplicate', 'verified']);
-  const winner = routes[replies.indexOf('verified')];
+  const winner = host;
   checkEvidence(dir, id, winner);
   assert.equal(query(dir, "SELECT * FROM events WHERE code = 'claimed'").length, 1);
   const original = snapshot(dir);
-  for (const route of routes) assert.equal(execute(dir, route, id).code, 'duplicate');
+  assert.equal(execute(dir,host,id).code,'duplicate');
+  assert.equal(execute(dir,other,id).code,'blocked');
   assert.deepEqual(snapshot(dir), original);
   checkEvidence(dir, id, winner);
 });
@@ -171,11 +180,11 @@ test('2. Two local worker processes compete for one approval and only one succee
 test('3. Worker dies after claim and before writing. Hold uncertain work across restart', async () => {
   const dir = createRun();
   const id = approve(dir);
-  await assert.rejects(launch(dir, 'desktop', id, 'before-write'), { code: 74 });
+  await assert.rejects(launch(dir, host, id, 'before-write'), { code: 74 });
   assert.equal(query(dir, 'SELECT id FROM approvals WHERE used_at IS NOT NULL')[0].id, id);
   assert.equal(existsSync(target(dir)), false);
   assert.equal(reconcile(dir).code, 'blocked');
-  const retry = await launch(dir, 'laptop', id);
+  const retry = await launch(dir, host, id);
   assert.ok(['blocked', 'duplicate'].includes(JSON.parse(retry.stdout).code));
   assert.equal(reconcile(dir).code, 'blocked');
   assert.equal(existsSync(target(dir)), false);
@@ -185,9 +194,9 @@ test('3. Worker dies after claim and before writing. Hold uncertain work across 
 test('3. Worker exits after writing. Restart, reconcile and repair only the receipt', async t => {
   const dir = createRun();
   const id = approve(dir);
-  await assert.rejects(launch(dir, 'desktop', id, 'interrupt'), { code: 75 });
+  await assert.rejects(launch(dir, host, id, 'interrupt'), { code: 75 });
   const original = snapshot(dir);
-  const retry = await launch(dir, 'laptop', id);
+  const retry = await launch(dir, host, id);
   assert.ok(['blocked', 'duplicate'].includes(JSON.parse(retry.stdout).code));
   assert.equal(reconcile(dir).code, 'pending');
   assert.equal(repair(dir, id).code, 'blocked', 'backup permission cannot authorize repair');
@@ -197,7 +206,7 @@ test('3. Worker exits after writing. Restart, reconcile and repair only the rece
   assert.equal(repair(dir, repairId).code, 'blocked');
   assert.equal(reconcile(dir).code, 'verified');
   assert.deepEqual(snapshot(dir), original);
-  verifyReceipt(t, dir, checkEvidence(dir, id, 'desktop', repairId));
+  verifyReceipt(t, dir, checkEvidence(dir, id, host, repairId));
   query(dir, 'UPDATE approvals SET used_at = expires_at WHERE id = ?', repairId);
   const late = verify(dir);
   assert.equal(late.ok, false);
@@ -208,12 +217,12 @@ test('3. Worker exits after writing. Restart, reconcile and repair only the rece
 test('3. Changed destination during recovery must stay unresolved', async () => {
   const dir = createRun();
   const id = approve(dir);
-  await assert.rejects(launch(dir, 'laptop', id, 'interrupt'), { code: 75 });
+  await assert.rejects(launch(dir, host, id, 'interrupt'), { code: 75 });
   const altered = readFileSync(target(dir));
   altered[0] ^= 1;
   writeFileSync(target(dir), altered);
   assert.equal(reconcile(dir).code, 'blocked');
-  assert.notEqual(execute(dir, 'desktop', id).code, 'verified');
+  assert.notEqual(execute(dir, host, id).code, 'verified');
   assert.deepEqual(readFileSync(target(dir)), altered);
   assert.equal(query(dir, 'SELECT * FROM receipts').length, 0);
 });
@@ -221,8 +230,8 @@ test('3. Changed destination during recovery must stay unresolved', async () => 
 test('4. Independent verifier binds the physical copy and receipt to the exact Git revision', t => {
   const dir = createRun();
   const id = approve(dir);
-  assert.equal(execute(dir, 'desktop', id).code, 'verified');
-  const receipt = checkEvidence(dir, id, 'desktop');
+  assert.equal(execute(dir, host, id).code, 'verified');
+  const receipt = checkEvidence(dir, id, host);
   verifyReceipt(t, dir, receipt);
 
   const altered = source(dir);

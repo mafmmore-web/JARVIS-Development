@@ -104,3 +104,10 @@
 - **Change** Added [the feasibility report](beta/FEASIBILITY.md), one allowlist entry and a README link. Documented the remote laptop export and readback, desktop console evidence and a host identity gap. No beta runtime changes.
 - **Verification** All 20 local tests passed. The laptop reported one synthetic PDF, refused a duplicate and matched the receipt and digest on a fresh read. The desktop recorded a denied write and a later pause with zero copies. A separate desktop worker accepted a laptop label. Machine-bound authority and a race between physical devices remain unverified.
 - **Recovery** Inspect DEV-0014 for the prior state. Repeat with fresh synthetic samples and a new action ID. Keep the test files outside version control and record corrections separately. No operational rollback is needed.
+
+## DEV-0016 | 2026-12-18 | Bind isolated approvals and evidence to the enrolled computer
+
+- **Decision** Implement computer identity and approval checks in the isolated beta. Keep OpenClaw, operational roles, credentials and live destinations outside the trial.
+- **Change** Added [Windows enrollment and a separate operator command](beta/README.md), signed single-use grants and receipts, enforcement before claim and write, and device tests. Removed browser approval and resume. Both race workers must use the enrolled computer.
+- **Verification** Five desktop preview checks passed for exclusive enrollment, stale and noninteractive approval, signed scope, a foreign device record and HTTP restrictions. Checked syntax, links, ignored identity storage and the staged changes. Full positive tests require the committed build. The trust boundary is the local Windows user.
+- **Recovery** Compare with DEV-0015. Keep old samples isolated. Do not move enrollment files or reuse old approvals. Use a fresh checkout and enrollment if the profile changes. Record any correction separately.

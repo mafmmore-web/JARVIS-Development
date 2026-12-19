@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { approve, createRun, getState, pause, reconcile, repair, resume, revoke, runDir } from './core.mjs';
+import { createRun, getState, pause, reconcile, repair, resume, revoke, runDir } from './core.mjs';
 import { verify } from './verify.mjs';
 
 const spawnWorker = promisify(execFile);
@@ -18,23 +18,22 @@ export async function worker(dir,route,id,mode='normal',start=0) {
 }
 
 export function publicState(dir) {
-  const {approvalId, ...state} = getState(dir);
+  const {approvalId, repairId, ...state} = getState(dir);
   return {...state, verification:null};
 }
 
-export async function dispatch(dir,action,route='desktop') {
+export async function dispatch(dir,action,route) {
   const initial = getState(dir);
+  route ??= initial.host;
   const id = initial.approvalId;
   let result, verification = null;
-  if (initial.paused && !['resume','revoke'].includes(action)) {
+  if (['backup','race','interrupt','repair','reconcile'].includes(action) && route !== initial.host) {
+    result = {code:'blocked',message:'Requested computer does not match the enrolled device.'};
+  } else if (initial.paused && !['resume','revoke'].includes(action)) {
     result = {code:'blocked',message:'Paused. Resume explicitly before continuing.'};
   } else {
     switch(action) {
-      case 'approve':
-        approve(dir,'backup',300000);
-        result = {code:'approved',message:'One copy approved for five minutes.'};
-        break;
-      case 'revoke': result = revoke(dir,id); break;
+      case 'revoke': result = revoke(dir,id ?? initial.repairId); break;
       case 'pause': result = pause(dir); break;
       case 'resume': result = resume(dir); break;
       case 'backup':
@@ -43,18 +42,17 @@ export async function dispatch(dir,action,route='desktop') {
         break;
       case 'race': {
         const start = Date.now()+500;
-        const outcomes = await Promise.all(['desktop','laptop'].map(r=>worker(dir,r,id,'normal',start)));
+        const outcomes = await Promise.all([0,1].map(()=>worker(dir,route,id,'normal',start)));
         const codes = outcomes.map(x=>x.code);
         const success = codes.includes('verified') && codes.includes('duplicate');
         const code = success ? 'verified' : codes[0] === codes[1] ? codes[0] : 'unknown';
-        result = {code,message:'Desktop: '+codes[0]+'. Simulated laptop: '+codes[1]+'.',outcomes:codes};
+        result = {code,message:'Local worker 1: '+codes[0]+'. Local worker 2: '+codes[1]+'.',outcomes:codes};
         break;
       }
       case 'reconcile': result = reconcile(dir); break;
       case 'repair': {
-        // A dedicated user action grants only receipt repair, never another copy.
-        const repairId = approve(dir,'repair',60000);
-        result = repair(dir,repairId);
+        // Consume only an existing receipt grant. The console cannot issue it.
+        result = repair(dir,initial.repairId);
         break;
       }
       case 'verify':
@@ -73,7 +71,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const [action, id, route] = process.argv.slice(2);
     if (!action || action === 'help') {
       console.log('node beta/cli.mjs new | <command> <sample-id> [desktop|laptop]');
-      console.log('Commands: state approve revoke pause resume backup race interrupt reconcile repair verify');
+      console.log('Commands: state revoke pause resume backup race interrupt reconcile repair verify');
     } else {
       if (route && !['desktop','laptop'].includes(route)) throw Error('Unknown route.');
       const dir = action === 'new' ? createRun() : runDir(id);

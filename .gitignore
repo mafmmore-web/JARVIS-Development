@@ -16,6 +16,9 @@
 !/proposals/stage-5-review.md
 !/proposals/jarvis-3.2.md
 !/beta/
+!/beta/device.mjs
+!/beta/operator.mjs
+!/beta/device.test.mjs
 !/beta/README.md
 !/beta/FEASIBILITY.md
 !/beta/RESULTS.md

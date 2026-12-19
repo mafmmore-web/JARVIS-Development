@@ -1,4 +1,4 @@
-// Local simulated routes share one gate. This worker cannot grant an approval.
+// Every worker must prove the enrolled local identity. This worker cannot grant an approval.
 import { execute } from './core.mjs';
 import { setTimeout as wait } from 'node:timers/promises';
 

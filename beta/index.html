@@ -201,7 +201,6 @@
     </div>
     <div class="tools inline">
       <button id="pause" class="quiet" disabled><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg>Pause</button>
-      <button id="resume" hidden disabled><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Resume</button>
       <button id="new" title="Start another sample and keep the existing files on disk" disabled>
         <svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>New sample
       </button>
@@ -212,7 +211,7 @@
   <div class="intro row">
     <div>
       <h1>Backup lab</h1>
-      <p>One sample workbook. Two local routes. One approval per copy.</p>
+      <p>One sample workbook. One enrolled computer. One approval per copy.</p>
     </div>
     <span class="inline badge note" id="status" role="status">Connecting</span>
   </div>
@@ -253,28 +252,25 @@
               <h2 id="permission"></h2>
               <p id="grantHint" class="muted"></p>
             </div>
-            <button id="approve" class="accent" type="button" disabled>
-              <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Approve one copy
-            </button>
             <button id="revoke" type="button" hidden disabled>Revoke approval</button>
           </div>
           <div id="held" hidden>
             <h3 class="warn">Run paused</h3>
-            <p class="muted">Resume to continue manually. No backup will start on resume.</p>
+            <p class="muted">Resume from the local CLI and refresh. No approval is renewed.</p>
           </div>
           <fieldset id="scenario" disabled>
             <legend>Scenario</legend>
             <div class="options">
               <label><input type="radio" name="mode" value="backup" checked>Single route</label>
-              <label><input type="radio" name="mode" value="race">Race both</label>
+              <label><input type="radio" name="mode" value="race">Race workers</label>
               <label><input type="radio" name="mode" value="interrupt">Lose confirmation</label>
             </div>
             <p id="hint" class="muted"></p>
             <div class="dispatch">
               <select id="route" aria-label="Backup route">
                 <option value="desktop">Desktop</option>
-                <option value="laptop">Laptop (simulated)</option>
-                <option value="both" hidden disabled>Both local routes</option>
+                <option value="laptop">Laptop</option>
+                <option value="both" hidden disabled>Two local workers</option>
               </select>
               <button id="run" type="button" aria-describedby="hint" disabled></button>
             </div>
@@ -283,7 +279,7 @@
             <h3 id="nextTitle"></h3>
             <p id="nextHint" class="muted"></p>
             <button id="reconcile" class="accent" hidden disabled>Reconcile backup</button>
-            <button id="repair" class="accent" hidden disabled>Approve and add receipt</button>
+            <button id="repair" class="accent" hidden disabled>Add approved receipt</button>
             <button id="replay" hidden disabled>Test repeat write</button>
           </div>
         </div>
@@ -305,7 +301,7 @@
         </dl>
         <dl class="facts">
           <div><dt>Run</dt><dd id="sample"></dd></div>
-          <div><dt>Write route</dt><dd id="writer"></dd></div>
+          <div><dt>Enrolled computer</dt><dd id="writer"></dd></div>
           <div><dt>Workbook size</dt><dd id="bytes"></dd></div>
           <div><dt>Git revision</dt><dd id="revision"></dd></div>
         </dl>
@@ -337,7 +333,7 @@
 </main>
 <footer class="wrap muted inline">
   <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
-  <span>Isolated sample data only. The laptop route runs on this computer. New samples keep earlier files on disk.</span>
+  <span>Isolated sample data only. A different computer is refused. Approve only in the operator terminal. New samples keep earlier files on disk.</span>
 </footer>
 <script nonce="__TOKEN__">
 'use strict';
@@ -347,7 +343,7 @@ const el = id => document.getElementById(id);
 const show = (id, visible) => { el(id).hidden = !visible; };
 const text = (id, value) => { el(id).textContent = value; };
 const mode = () => document.querySelector('input[name="mode"]:checked').value;
-const routeName = { desktop: 'Desktop', laptop: 'Laptop (simulated)' };
+const routeName = { desktop: 'Desktop', laptop: 'Laptop' };
 const titleFor = { ready: 'Ready', claimed: 'Confirmation missing', pending: 'Receipt pending', verified: 'Receipt recorded' };
 const clock = new Intl.DateTimeFormat(undefined, { hour:'2-digit', minute:'2-digit', second:'2-digit' });
 let sample = null;
@@ -374,17 +370,15 @@ function setControls() {
   const ready = allowed && sample.phase === 'ready';
   el('submit').disabled = busy && !(writePending && !requestedPause);
   el('pause').disabled = !allowed && !(writePending && !requestedPause);
-  el('resume').disabled = !idle || !sample.paused;
   el('reload').disabled = busy;
   el('retry').disabled = busy;
   el('new').disabled = !allowed;
-  el('approve').disabled = !ready || activeApproval();
-  el('revoke').disabled = !idle || !activeApproval();
+  el('revoke').disabled = !idle || (!activeApproval() && !sample.repairApproved);
   el('scenario').disabled = !ready;
   el('route').disabled = !ready || mode() === 'race';
   el('run').disabled = !ready;
   el('reconcile').disabled = !allowed || sample.phase !== 'claimed';
-  el('repair').disabled = !allowed || sample.phase !== 'pending' || !sample.copy || !!sample.receiptId;
+  el('repair').disabled = !allowed || !sample.repairApproved || sample.phase !== 'pending' || !sample.copy || !!sample.receiptId;
   el('replay').disabled = !allowed || sample.phase !== 'verified';
   el('verify').disabled = !allowed || sample.phase !== 'verified';
   el('console').setAttribute('aria-busy', String(busy));
@@ -393,9 +387,9 @@ function setControls() {
 function renderMode() {
   const race = mode() === 'race';
   el('route').value = race ? 'both' : selectedRoute;
-  const labels = { backup:'Run backup', race:'Race both routes', interrupt:'Interrupt backup' };
+  const labels = { backup:'Run backup', race:'Race two workers', interrupt:'Interrupt backup' };
   const hints = {
-    backup: 'Attempt one backup on the selected route. The laptop route is simulated locally.',
+    backup: 'Only the enrolled computer can write. A different target is refused.',
     race: 'Two local workers compete for one approval. Only one should write the copy.',
     interrupt: 'The worker exits after writing the file. Check the destination before repairing the receipt.'
   };
@@ -411,10 +405,8 @@ function renderAccess() {
   const ready = phase === 'ready';
   const approved = activeApproval();
   show('pause', !paused);
-  show('resume', paused);
   show('held', paused);
-  show('approve', ready && !approved && !paused);
-  show('revoke', approved);
+  show('revoke', approved || sample.repairApproved);
   show('scenario', ready && !paused);
   show('next', !ready && !paused);
   show('reconcile', phase === 'claimed');
@@ -435,7 +427,7 @@ function renderAccess() {
   } else if (ready) {
     setStatus('Approval required', 'warn');
     text('permission', expiresAt && expiresAt <= Date.now() ? 'Approval expired' : 'No write approval');
-    text('grantHint', 'Test the block below or approve one backup for up to five minutes.');
+    text('grantHint', 'Use the operator terminal to approve, then refresh evidence.');
   } else {
     text('permission', 'Approval used');
     text('grantHint', 'This sample cannot be copied again.');
@@ -446,7 +438,7 @@ function renderAccess() {
     } else if (phase === 'pending') {
       setStatus(titleFor[phase], 'warn');
       text('nextTitle', 'Partially saved');
-      text('nextHint', 'The copy matches. Authorize a separate write to add only the missing receipt.');
+      text('nextHint', sample.repairApproved ? 'Receipt-only approval ready.' : 'Use the operator terminal for receipt-only approval and refresh.');
     } else if (phase === 'verified') {
       if (verification?.ok) setStatus('Independently verified', 'ok');
       else if (verification) setStatus('Verification failed', 'error');
@@ -463,7 +455,7 @@ function renderEvidence() {
   text('copies', copy ? '1' : '0');
   text('receipts', receiptId ? '1' : '0');
   text('sample', id.slice(0, 8));
-  text('writer', routeName[route] || '—');
+  text('writer', routeName[route || sample.host] + ' · ' + sample.device.slice(0,8));
   text('bytes', bytes + ' bytes');
   text('revision', revision.slice(0, 12));
   text('runId', id);
@@ -564,7 +556,7 @@ async function request(action, command = '') {
     }
     if (sample?.id !== data.state.id) {
       expanded = false;
-      selectedRoute = 'desktop';
+      selectedRoute = data.state.host;
       document.querySelector('input[value="backup"]').checked = true;
       document.querySelector('details').open = false;
     }
@@ -606,7 +598,7 @@ function answer(message, link = false) {
 }
 
 function nextStep() {
-  if (sample.paused) return 'Paused. Last recorded state · ' + titleFor[sample.phase] + '. Use Resume to continue manually.';
+  if (sample.paused) return 'Paused. Last recorded state · ' + titleFor[sample.phase] + '. Resume from the local CLI.';
   if (sample.phase === 'claimed') return 'Confirmation missing. Reconcile this sample before taking another action.';
   if (sample.phase === 'pending') return 'Copy verified. Approve a receipt repair to finish without another copy.';
   if (sample.phase === 'verified') {
@@ -614,7 +606,7 @@ function nextStep() {
     return 'Copy and receipt recorded. Choose Verify independently to check the evidence and Git build.';
   }
   return activeApproval() ? 'One backup approved. Enter “Back up” to run it.' :
-    'No approved backup. Choose Approve one copy before saving the sample.';
+    'No approval. Use the operator terminal and refresh evidence.';
 }
 
 // Local, exact phrases only. User-entered text is never sent to the server.
@@ -637,7 +629,7 @@ el('main').addEventListener('submit', event => {
   return request('backup', command);
 });
 
-for (const id of ['new','pause','resume','approve','revoke','reconcile','repair','verify']) {
+for (const id of ['new','pause','revoke','reconcile','repair','verify']) {
   el(id).addEventListener('click', () => request(id));
 }
 el('route').addEventListener('change', () => { selectedRoute = el('route').value; });

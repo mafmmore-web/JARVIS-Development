@@ -1,47 +1,33 @@
 # JARVIS · Isolated backup beta
 
-This is a local, working prototype of the four checks from the [Stage 5 review](../proposals/stage-5-review.md). It acts only on a freshly generated two-row CSV workbook. Each run has one fixed destination, one action ID and a private test ledger. No operational folders, account access, Google services, SSH keys, chat integrations or live backup destinations are required.
+Use only synthetic two-row workbooks. Each sample has its own action ID, local ledger and fixed destination. The worker cannot choose a path. No OpenClaw, live records, cloud account or network share is required.
 
-## Start
+## Enroll once
 
-On Windows, double-click [Start-JARVIS-Beta.cmd](../Start-JARVIS-Beta.cmd) in the development checkout. It opens the local console in your browser. Keep the console window open and press Ctrl+C there to stop the server. Alternatively, in the development directory run the following with Git and Node.js 24 on PATH. No installation of packages is required.
+From the development checkout with Git, Windows PowerShell and Node.js 24 available, run `node beta/device.mjs enroll desktop` on the desktop or `node beta/device.mjs enroll laptop` on the laptop. The trusted operator must check the physical machine and choose the right role. Run `node beta/device.mjs status` to check the enrolled role and short fingerprint. An existing enrollment cannot be overwritten.
 
-```sh
-node beta/server.mjs
-```
+The ignored `beta/.device.dpapi` holds two randomly generated signing keys protected with [Windows DPAPI](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata) for this Windows profile, installation and checkout path. Never copy this file, commit it, expose its contents or put the checkout on a synced drive. Moving the checkout, changing profiles or losing the file can make old samples unverifiable. Keep them for inspection and enroll a fresh checkout. Legacy samples have no trusted identity and cannot authorize new writes.
 
-Open the printed loopback URL. Each launch uses a new port and sample. To reopen a run, expand **Full identifiers and checksum**, copy the full run ID and use `node beta/server.mjs --run <sample-id>`. Previous samples stay on this computer. Closing the page alone does not stop the server.
+## Run a supervised test
 
-### Try the four scenarios
+1. Open [Start-JARVIS-Beta.cmd](../Start-JARVIS-Beta.cmd) or run `node beta/server.mjs`. Open the printed loopback URL. Expand **Full identifiers and checksum** to find the sample ID. **Test blocked write** should leave no copy or receipt.
+2. In a separate interactive terminal, run `node beta/operator.mjs backup <sample-id>`. Review the host, ID, source digest, destination and Git commit. Type the exact confirmation shown within a minute. Any other response declines. The grant expires in five minutes and covers one copy. The HTTP interface cannot approve, resume or create repair grants.
+3. Refresh evidence. Choose the opposite computer and try to run the backup. Expect a refusal and an unused grant. Select the enrolled computer and run once, or choose **Race workers**. The race runs two processes on the enrolled computer. Expect one copy and one receipt. Use **Verify independently**.
+4. For interruption recovery, start another sample, approve it and select **Lose confirmation**. Reconcile before retrying. If a matching file exists, run `node beta/operator.mjs repair <sample-id>` in the separate terminal. Refresh and choose **Add approved receipt**. The original backup approval cannot repair a receipt.
+5. **Pause** revokes unused approvals. To resume use `node beta/cli.mjs resume <sample-id>` locally and refresh. No grant is renewed. After an uncertain result, inspect it before retrying. Stop the server with Ctrl+C. Reopen an existing enrolled run with `node beta/server.mjs --run <sample-id>`.
 
-| Scenario | Try this | Expected outcome |
-| --- | --- | --- |
-| 1 · Unauthorized backup | Without approval, choose **Test blocked write**. | Zero copies and receipts. The attempted action is visible in the lab activity log. |
-| 2 · One use across two workers | Choose **Approve one copy**, **Race both**, then **Race both routes**. Try a repeat write. | Two local Node processes compete. One wins. One copy and one receipt survive the repeated attempt. |
-| 3 · Lost confirmation | Choose **New sample**, approve, select **Lose confirmation** and interrupt. Reopen the run if desired. Choose **Reconcile backup**, then **Approve and add receipt**. | The worker exits after flushing the copy. Reconciliation reports partial coverage. A separate repair approval adds only the receipt. |
-| 4 · Independent evidence | After a completed or repaired run, choose **Verify independently**. | A separate read-only verifier checks the actual files, approval history, receipt and full Git revision. Expand the identifiers to inspect the evidence. |
+For terminal checks, use `node beta/cli.mjs new` and `node beta/cli.mjs help`. Approval requires the separate operator entry point. The console's exact phrases are local commands. They do not connect to Main Chat.
 
-**Main** recognizes exact local commands. “Check the logs” and “Continue where we left off” read state. “Save everything” and “Back up” request a single backup of this sample only. “Stop” pauses the sample and revokes unused approvals. Resume never reissues an approval. Help or an unknown phrase shows the command list. The command box does not send free text to an AI service.
-
-## Run the automated checks
-
-Run these commands from the nested development checkout. A plain download without Git history cannot verify a build.
+## Verify a committed build
 
 ```sh
-node --test beta/test.mjs beta/integration.test.mjs
-node beta/cli.mjs help
+node --test beta/test.mjs beta/integration.test.mjs beta/device.test.mjs
 ```
 
-The suite includes expired and revoked approvals, changed sources, occupied destinations, simultaneous workers, two forced process exits, server restart, paused dispatch, receipt-only repair and altered evidence. The preview UI can be inspected before committing. Protected writes require the eight source and test files to match the recorded Git revision. A later documentation-only commit does not invalidate an existing run. Use a fresh sample after a code change.
+A trusted test harness creates disposable approvals programmatically. The tests cover identity mismatch, altered signatures, expired and revoked grants, browser refusals, a stale confirmation, concurrency, forced exits and repair. The independent evidence reader compares the signed grant, signed receipt, physical files and eleven source and test files against the recorded Git revision. New runs remain under ignored `beta/.runs/`.
 
-For terminal use, start with `node beta/cli.mjs new`. Pass the resulting ID to `node beta/cli.mjs <command> <sample-id>`. Available commands include `state`, `approve`, `revoke`, `backup`, `race`, `interrupt`, `reconcile`, `repair`, `pause`, `resume` and `verify`. The repair command explicitly grants and applies one receipt-only approval. A blocked or unconfirmed result sets a nonzero exit status.
+## Limits
 
-## Enforcement and limits
+The enrollment identifies a protected installation. It does not establish hardware attestation or independently prove who chose the initial role. An operator and worker under one Windows account share a trust boundary. A process with arbitrary code execution as that user can access the local signing functions or alter the lab. Keep screen automation away from the operator terminal. A separate trusted approver and OS permissions are still needed for live use.
 
-- **Claim before writing.** Both routes use the same SQLite transaction to check scope, revision, expiry, revocation, pause and prior consumption. The winner commits its claim before creating the file. The browser grants one use for five minutes. No command can supply a different source or destination.
-- **Interruption.** The winner rechecks authority and the original synthetic bytes before exclusive creation. A crash after the claim can leave the outcome uncertain. A matching destination can be reconciled without a second write. A missing or different file stays blocked. Start a new disposable sample to try again. No automatic deletion or retry occurs.
-- **Evidence.** The read-only checker independently reconstructs the expected sample, reads the actual backup, compares byte counts and SHA-256 digests, checks the single receipt and consumed grants, and compares source bytes with Git objects. Local Git checks require no network. Remote publication is verified separately through the development workflow.
-- **Scope.** Desktop and laptop are route labels on one computer. This exercise does not demonstrate distributed coordination, a second authenticated machine or protection against a user with direct access to the files. Any local user able to reach the console is a trusted lab operator. The synthetic approvals are not identity checks. The verifier is independent code on this machine and cannot certify the operating environment.
-- **Data.** Samples, including intentionally damaged test cases, stay under ignored `beta/.runs/<sample-id>/`. The three files are `workbook.csv`, `backup.csv` when present and `ledger.sqlite`. Never point this beta at real data or expose the local server to a network. Keep the entire sample directory out of Git.
-
-Nothing in this prototype releases or changes operational JARVIS 3.1.
+This beta refuses a remote target instead of forwarding the request. Each device has its own ledger. A two-worker race here does not demonstrate distributed locking, global revocation or cancellation on another computer. No operational access or transfer is authorized.

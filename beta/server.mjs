@@ -9,7 +9,7 @@ import { createRun, runDir } from './core.mjs';
 import { dispatch, publicState } from './cli.mjs';
 
 const page = readFileSync(join(import.meta.dirname,'index.html'),'utf8');
-const commands = new Set(['new','approve','revoke','pause','resume','backup','race','interrupt','reconcile','repair','verify']);
+const commands = new Set(['new','revoke','pause','backup','race','interrupt','reconcile','repair','verify']);
 
 export async function start(runId) {
   let dir = runId ? runDir(runId) : createRun();

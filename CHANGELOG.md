@@ -90,3 +90,10 @@
 - **Change** Added [the acceptance report](beta/RESULTS.md) for [build DEV-0012](https://github.com/mafmmore-web/JARVIS-Development/commit/be92d2bda6dde731d42caa9556a9bfa5ff375e5b) with reproducible checks, interrupted-run evidence and limits of the two local routes.
 - **Verification** All four scenarios passed. The clean committed build passed 20 automated checks, eight additional races and browser checks. The laptop separately tested an in-memory model and verified supplied synthetic evidence including a one-byte negative control. It did not run a distributed race. The tested commit and tree were verified on private GitHub.
 - **Recovery** Use the linked build and report to repeat the suite with fresh samples. Retain the original result and append corrections in a later record. No runtime code changed in this entry.
+
+## DEV-0014 | 2026-12-18 | Assess whether JARVIS 3.2 needs OpenClaw with Skydive
+
+- **Decision** Reassess the OpenClaw direction in light of Skydive. Testing ChatGPT desktop first with optional supervised Skydive is a recommendation for review. No platform selection, implementation or operational change was approved.
+- **Change** Added the [JARVIS 3.2 assessment](proposals/jarvis-3.2.md), its README link and one allowlist entry. Compared four options, retained five roles, identified controls required with either platform and defined when a two-computer trial would justify OpenClaw.
+- **Verification** Matched DEV-0001 through DEV-0013 to their commits, checked the 38 preference mappings and confirmed the beta code and tests match DEV-0012. Checked links and tables against the development records and official OpenAI and OpenClaw sources. No runtime tests were run. Account availability, two-host enforcement, recovery and release remain unverified.
+- **Recovery** Compare the proposal and navigation changes with DEV-0013. Revise or withdraw the recommendation in a new logged change. The prior proposals and beta are intact. No operational rollback is needed.

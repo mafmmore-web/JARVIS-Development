@@ -4,6 +4,8 @@
 
 This private workspace holds development proposals, decisions and changes. Operational JARVIS runs separately. Nothing here deploys automatically.
 
+**[JARVIS 3.2 architecture assessment](proposals/jarvis-3.2.md)** · DEV-0014 compares ChatGPT, Skydive and OpenClaw. The draft recommends a two-computer trial before adding a Gateway.
+
 ## Run the isolated beta
 
 Open [Start-JARVIS-Beta.cmd](Start-JARVIS-Beta.cmd) on Windows or run `node beta/server.mjs` from this directory. The [quick start and four scenarios](beta/README.md) use only synthetic workbooks and two local workers. The laptop route is simulated.

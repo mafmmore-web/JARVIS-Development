@@ -62,3 +62,10 @@
 - **Change** Added [Stage 5D Draft 1](proposals/stage-5d.md) and linked it from the README. It separates acceptance from activation and defines the evidence, private baseline, independent copy, verification without Google, major changes and rollback procedure.
 - **Verification** Reviewed all 28 preferences against the draft. Checked the six release steps, four independent verification steps, five roles, coverage outcomes, tables, local links and Git history references. Earlier drafts are unchanged. No operational tests, archive creation or transfer took place.
 - **Recovery** Compare DEV-0009 with DEV-0008 to isolate the proposal, allowlist, README and log changes. Revise or withdraw the proposal in a new logged commit.
+
+## DEV-0010 | 2026-12-18 | Incorporate ten preferences into Stage 5D Draft 2
+
+- **Decision** Michael selected all ten release and preservation preferences as the working design. He retains authority over release, activation, storage, transfers, restoration and retirement of each previous package.
+- **Change** Updated [Stage 5D Draft 2](proposals/stage-5d.md) and the README. The draft defines minor exceptions, independent retesting, concise reports, separate activation approval, an encrypted offline package, isolated reconstruction, refresh timing, retention of the previous verified version and targeted rollback.
+- **Verification** Matched the ten numbered choices to the agreed preferences and checked the 28 carried forward, release and recovery procedures, tables, local links and historical Git references. Stages 5A–5C remain unchanged. These checks covered the development documents only.
+- **Recovery** [Draft 1 at DEV-0009](https://github.com/mafmmore-web/JARVIS-Development/blob/50e394dc8a608833e905291e2f428c1a45093640/proposals/stage-5d.md) remains available. Record any revision in a new development commit.

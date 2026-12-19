@@ -14,3 +14,14 @@
 !/proposals/stage-5c.md
 !/proposals/stage-5d.md
 !/proposals/stage-5-review.md
+!/beta/
+!/beta/README.md
+!/beta/core.mjs
+!/beta/worker.mjs
+!/beta/server.mjs
+!/beta/cli.mjs
+!/beta/index.html
+!/beta/test.mjs
+!/beta/verify.mjs
+!/beta/integration.test.mjs
+!/Start-JARVIS-Beta.cmd

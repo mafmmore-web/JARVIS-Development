@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="jarvis-token" content="__TOKEN__">
+  <meta name="color-scheme" content="dark">
+  <title>JARVIS · Backup lab</title>
+  <style nonce="__TOKEN__">
+    :root {
+      --surface: #111c26; --control: #192935; --line: #2b3d4b; --soft: #a8bac9;
+      --white: #f3f8fa; --mint: #71ebc7; --amber: #ffcc85; --red: #ff9d9e;
+      --sky: #9ccaff; --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: #09121b; color: var(--white); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+    button, select, input { font: inherit; color: inherit; }
+    button, select { border: 1px solid #3a5062; border-radius: 9px; padding: 10px 15px; min-height: 42px; background: var(--control); }
+    button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 14px; }
+    button:not(:disabled), select:not(:disabled), summary { cursor: pointer; }
+    button:hover:not(:disabled), select:hover:not(:disabled) { border-color: #9bbcce; background: #203645; }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button.accent { background: var(--mint); color: #09251e; border-color: var(--mint); }
+    button.accent:hover:not(:disabled) { background: #a1f6db; border-color: #a1f6db; }
+    button.quiet { background: transparent; }
+    button:disabled, select:disabled, fieldset:disabled .options { opacity: .55; }
+    :focus-visible, .options label:has(:focus-visible) { outline: 3px solid var(--sky); outline-offset: 3px; }
+    h1, h2, h3, p, dl, dd, ol, fieldset { margin: 0; }
+    h1, h2, h3 { line-height: 1.22; }
+    h1 { font-size: clamp(30px, 4vw, 40px); letter-spacing: -.04em; font-weight: 620; }
+    h2 { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+    h3 { font-size: 17px; font-weight: 600; }
+    p, dd, code { overflow-wrap: anywhere; }
+    code { font: 13px/1.5 var(--mono); font-variant-numeric: slashed-zero; }
+    .muted { color: var(--soft); font-size: 14px; }
+    .key { color: var(--soft); font-weight: 600; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; }
+    .icon { width: 18px; height: 18px; flex: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+    .row, .inline { display: flex; align-items: center; gap: 10px; }
+    .row { justify-content: space-between; }
+    .wrap { width: min(1120px, calc(100% - 72px)); margin-inline: auto; }
+    header { background: #0d1822; border-bottom: 1px solid #263542; }
+    header .wrap { min-height: 78px; }
+    .brand { gap: 13px; }
+    .brand strong { font-size: 19px; letter-spacing: .15em; }
+    .brand svg { color: var(--mint); width: 38px; height: 38px; }
+    .tag { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .09em; color: var(--mint); background: #143630; border: 1px solid #255b50; border-radius: 5px; padding: 5px 7px; }
+    #pause { color: var(--amber); }
+    .intro { padding-block: 33px 25px; flex-wrap: wrap; }
+    .intro p { color: #b8cbd9; margin-top: 6px; }
+    .badge { padding: 6px 12px; font-size: 14px; font-weight: 600; border: 1px solid color-mix(in srgb, currentColor 33%, transparent); border-radius: 100px; }
+    .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    #main { margin-bottom: 20px; }
+    .command-line { display: flex; align-items: center; gap: 16px; border-radius: 12px; background: #10232b; border: 1px solid #32505a; padding: 7px 7px 7px 18px; }
+    .command-line:focus-within { border-color: var(--mint); }
+    .command-line label { color: var(--mint); font-weight: 600; }
+    #command { min-width: 0; flex: 1; padding: 7px 14px; background: none; border: 0; border-left: 1px solid #3a5062; }
+    #command::placeholder { color: var(--soft); }
+    #mainHint { margin: 6px 6px 0; font-size: 13px; color: var(--soft); }
+    #reply { margin: 8px 6px 0; font-size: 14px; }
+    #reply a { color: var(--sky); margin-left: 4px; }
+    .ok { color: var(--mint); }
+    .warn { color: var(--amber); }
+    .error { color: var(--red); }
+    .note { color: var(--sky); }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(345px, 1fr); gap: 20px; align-items: start; }
+    .panel { background: var(--surface); border-radius: 16px; border: 1px solid var(--line); min-width: 0; }
+    .pad { padding: 23px 25px; }
+    .flow {
+      display: grid; grid-template-columns: auto minmax(30px, 1fr) auto; align-items: center; gap: 12px;
+      background: radial-gradient(circle at 1px 1px, #8ecde014 1px, transparent 1px) 0 0/13px 13px, linear-gradient(102deg,#132633,#10232b);
+      border-radius: 15px 15px 0 0; border-bottom: 1px solid var(--line);
+    }
+    .file { gap: 12px; }
+    .file .icon { color: var(--mint); width: 42px; height: 46px; padding: 9px; background: #173832; border: 1px solid #28574b; border-radius: 10px; }
+    .file:last-child .icon { color: var(--sky); background: #162d41; border-color: #2b4961; }
+    .file strong { display: block; font-size: 16px; font-weight: 600; }
+    .pipe { display: flex; align-items: center; color: #77a0b7; }
+    .pipe::before { flex: 1; content: ""; border-top: 1px dashed currentColor; }
+    .pipe .icon { margin-left: -3px; }
+    .grant { border-bottom: 1px solid var(--line); padding-bottom: 20px; gap: 14px; }
+    .grant p, .resolved p { margin: 5px 0 0; }
+    .grant button { flex-shrink: 0; }
+    fieldset { border: 0; min-width: 0; padding: 0; margin-top: 19px; }
+    legend { font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 8px; }
+    .options { display: grid; grid-template-columns: .94fr .89fr 1.17fr; background: #0a141e; border: 1px solid var(--line); padding: 4px; border-radius: 10px; gap: 4px; }
+    .options label { position: relative; border: 1px solid transparent; display: grid; place-items: center; color: var(--soft); border-radius: 7px; padding: 8px 3px; font-size: 14px; font-weight: 600; line-height: 1.2; text-align: center; }
+    .options input { position: absolute; inset: 0; margin: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+    .options label:has(:checked) { color: var(--mint); background: #193834; border-color: #2c665a; }
+    .options label:hover { border-color: var(--soft); }
+    #hint { min-height: 42px; margin: 11px 0 14px; }
+    .dispatch { display: grid; gap: 10px; grid-template-columns: minmax(160px, 1fr) minmax(0, 1fr); }
+    select { width: 100%; min-width: 0; font-size: 14px; padding-left: 10px; }
+    .resolved, #held { padding-top: 20px; }
+    .resolved button { margin-top: 16px; }
+    #feedback { border-top: 1px solid var(--line); background: #0f1923; padding: 14px 25px; border-radius: 0 0 15px 15px; }
+    #feedback code { font-weight: 600; font-size: 12px; display: block; margin-bottom: 2px; }
+    #feedback p { font-size: 14px; }
+    #reload { padding: 8px; min-height: 34px; }
+    .counts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-block: 18px; border-block: 1px solid var(--line); padding-block: 16px; }
+    .counts div + div { border-left: 1px solid var(--line); padding-left: 22px; }
+    .counts dd { font-size: 30px; font-weight: 600; line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .facts dt { color: var(--soft); font-size: 14px; flex: none; }
+    .facts dd { font: 13px/1.5 var(--mono); text-align: right; }
+    details { font-size: 14px; color: var(--soft); margin: 12px 0; }
+    summary { color: var(--sky); padding: 3px 0; }
+    summary:hover { text-decoration: underline; }
+    .ids dt { margin-top: 10px; font-size: 13px; }
+    .ids dd { color: var(--white); font: 13px/1.45 var(--mono); }
+    #verify { width: 100%; margin-top: 4px; }
+    #proof { font-size: 14px; margin-top: 10px; }
+    .trail { margin-top: 20px; }
+    .trail h2 .icon { color: var(--soft); }
+    ol { padding: 0; list-style: none; }
+    .trail li { display: grid; grid-template-columns: auto minmax(110px,.34fr) minmax(40%,1fr); align-items: baseline; gap: 17px; border-top: 1px solid var(--line); padding: 12px 0; font-size: 14px; }
+    .trail li:last-child { padding-bottom: 0; }
+    .trail li code { color: var(--sky); }
+    .trail time { color: var(--soft); font: 13px var(--mono); }
+    .trail ol, #empty { margin-top: 14px; }
+    #more { margin-top: 15px; }
+    .message { padding: 14px 18px; background: #32262a; color: #ffcece; border-radius: 10px; margin-bottom: 15px; overflow-wrap: anywhere; }
+    .message button { margin-left: 9px; }
+    footer { padding: 18px 0 35px; }
+    footer .icon { width: 15px; height: 15px; }
+    @media (max-width: 1000px) {
+      .wrap { width: calc(100% - 36px); }
+      .pad { padding: 19px; }
+      .grid { gap: 14px; }
+      .flow { gap: 8px; }
+      .file { gap: 8px; }
+      .file strong { font-size: 14px; }
+    }
+    @media (max-width: 840px) {
+      .wrap { max-width: 650px; }
+      .grid { grid-template-columns: 1fr; }
+      .intro { padding-block: 24px 18px; }
+      .trail { margin-top: 14px; }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: calc(100% - 24px); }
+      header .wrap { flex-wrap: wrap; padding-block: 13px; min-height: unset; }
+      .brand { gap: 8px; }
+      .brand strong { font-size: 16px; }
+      .brand svg { width: 28px; height: 28px; }
+      header button { padding: 8px; min-height: 38px; font-size: 13px; }
+      header button .icon { display: none; }
+      .tag { font-size: 10px; padding: 4px; }
+      .intro p { font-size: 14px; }
+      .command-line { gap: 8px; padding-left: 12px; }
+      .command-line .icon { display: none; }
+      #command { font-size: 16px; padding-inline: 8px 0; }
+      #main button { padding-inline: 12px; }
+      .pad, #feedback { padding: 15px; }
+      .file { display: block; }
+      .file .icon { width: 30px; height: 32px; padding: 5px; display: block; margin-bottom: 6px; }
+      .grant { flex-wrap: wrap; }
+      .grant button { width: 100%; }
+      .dispatch { grid-template-columns: 1fr; }
+      .options label { font-size: 13px; }
+      .trail li { grid-template-columns: auto 1fr; row-gap: 4px; }
+      .trail li p { grid-column: 1/-1; }
+      .trail .key { font-size: 10px; }
+      .flow { grid-template-columns: auto minmax(18px,1fr) auto; }
+    }
+    @media (max-width: 370px) {
+      header .tools { width: 100%; }
+      header button { flex: 1; }
+      .file strong { font-size: 13px; }
+    }
+    @media (forced-colors: active) {
+      .options label:has(:checked) { border: 2px solid Highlight; text-decoration: underline; }
+    }
+  </style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zM14 3v5h5M8 12h8M8 16h8M11 12v4"/></symbol>
+  <symbol id="i-vault" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="11" cy="12" r="4"/><path d="M11 8v8M7 12h8M18 9v6M6 20v1M18 20v1"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v5c0 6 4 10 8 12 4-2 8-6 8-12V5zM9 12l2 2 4-4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M15 7l5 5-5 5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1.5 7M20 5v5h-5"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><path d="M4 6h2M4 12h2M4 18h2M10 6h10M10 12h7M10 18h10"/></symbol>
+</svg>
+<header>
+  <div class="wrap row">
+    <div class="brand inline">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="2" transform="rotate(-26 20 20)">
+          <circle cx="20" cy="20" r="17" stroke-dasharray="19 4 4 4 4 4 4 4 4 4"/>
+          <circle cx="20" cy="20" r="12" stroke-dasharray="21 4.13" stroke-width="3"/>
+          <path d="M20 15l5 8H15z" fill="currentColor" stroke-linejoin="round"/>
+        </g>
+      </svg>
+      <strong>JARVIS</strong>
+      <span class="tag">Beta</span>
+    </div>
+    <div class="tools inline">
+      <button id="pause" class="quiet" disabled><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg>Pause</button>
+      <button id="resume" hidden disabled><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Resume</button>
+      <button id="new" title="Start another sample and keep the existing files on disk" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>New sample
+      </button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro row">
+    <div>
+      <h1>Backup lab</h1>
+      <p>One sample workbook. Two local routes. One approval per copy.</p>
+    </div>
+    <span class="inline badge note" id="status" role="status">Connecting</span>
+  </div>
+  <div id="error" class="message" role="alert" hidden>
+    <span id="problem"></span>
+    <button id="retry" class="quiet">Refresh status</button>
+  </div>
+  <noscript>Enable JavaScript to run the local backup lab.</noscript>
+  <div id="console" hidden>
+    <form id="main" autocomplete="off">
+      <div class="command-line">
+        <label for="command" class="inline">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6M12 18h8"/></svg>
+          Main
+        </label>
+        <input id="command" type="text" placeholder="Check the logs" spellcheck="false" aria-describedby="mainHint">
+        <button id="submit" type="submit">Run <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </div>
+      <p id="mainHint">Sample only. Try “Check the logs”, “Back up” or “Stop”. Type “Help” for all commands.</p>
+      <p id="reply" role="status" hidden><span id="answer"></span> <a href="#activity" id="seeLog" hidden>View activity</a></p>
+    </form>
+    <div class="grid">
+      <section class="panel" aria-label="Backup controls">
+        <div class="pad flow">
+          <div class="file inline">
+            <svg class="icon" aria-hidden="true"><use href="#i-sheet"/></svg>
+            <div><span class="key">Sample source</span><strong>workbook.csv</strong></div>
+          </div>
+          <div class="pipe" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></div>
+          <div class="file inline">
+            <svg class="icon" aria-hidden="true"><use href="#i-vault"/></svg>
+            <div><span class="key">Destination</span><strong>backup.csv</strong></div>
+          </div>
+        </div>
+        <div class="pad">
+          <div class="row grant">
+            <div>
+              <h2 id="permission"></h2>
+              <p id="grantHint" class="muted"></p>
+            </div>
+            <button id="approve" class="accent" type="button" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Approve one copy
+            </button>
+            <button id="revoke" type="button" hidden disabled>Revoke approval</button>
+          </div>
+          <div id="held" hidden>
+            <h3 class="warn">Run paused</h3>
+            <p class="muted">Resume to continue manually. No backup will start on resume.</p>
+          </div>
+          <fieldset id="scenario" disabled>
+            <legend>Scenario</legend>
+            <div class="options">
+              <label><input type="radio" name="mode" value="backup" checked>Single route</label>
+              <label><input type="radio" name="mode" value="race">Race both</label>
+              <label><input type="radio" name="mode" value="interrupt">Lose confirmation</label>
+            </div>
+            <p id="hint" class="muted"></p>
+            <div class="dispatch">
+              <select id="route" aria-label="Backup route">
+                <option value="desktop">Desktop</option>
+                <option value="laptop">Laptop (simulated)</option>
+                <option value="both" hidden disabled>Both local routes</option>
+              </select>
+              <button id="run" type="button" aria-describedby="hint" disabled></button>
+            </div>
+          </fieldset>
+          <div class="resolved" id="next" hidden>
+            <h3 id="nextTitle"></h3>
+            <p id="nextHint" class="muted"></p>
+            <button id="reconcile" class="accent" hidden disabled>Reconcile backup</button>
+            <button id="repair" class="accent" hidden disabled>Approve and add receipt</button>
+            <button id="replay" hidden disabled>Test repeat write</button>
+          </div>
+        </div>
+        <div id="feedback" role="status" aria-live="polite" aria-atomic="true">
+          <code class="note" id="responseCode"></code>
+          <p id="response"></p>
+        </div>
+      </section>
+      <section class="panel pad" aria-labelledby="evidence">
+        <div class="row">
+          <h2 id="evidence">Run evidence</h2>
+          <button id="reload" class="quiet" aria-label="Refresh evidence" title="Refresh evidence" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>
+          </button>
+        </div>
+        <dl class="counts">
+          <div><dt class="key">Backup copies</dt><dd id="copies">—</dd></div>
+          <div><dt class="key">Receipts</dt><dd id="receipts">—</dd></div>
+        </dl>
+        <dl class="facts">
+          <div><dt>Run</dt><dd id="sample"></dd></div>
+          <div><dt>Write route</dt><dd id="writer"></dd></div>
+          <div><dt>Workbook size</dt><dd id="bytes"></dd></div>
+          <div><dt>Git revision</dt><dd id="revision"></dd></div>
+        </dl>
+        <details>
+          <summary>Full identifiers and checksum</summary>
+          <dl class="ids">
+            <dt>Run ID</dt><dd id="runId"></dd>
+            <dt>Git revision</dt><dd id="commit"></dd>
+            <dt>Source SHA-256</dt><dd id="hash"></dd>
+            <dt>Receipt ID</dt><dd id="receipt"></dd>
+          </dl>
+        </details>
+        <button id="verify" disabled>
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Verify independently
+        </button>
+        <p id="proof" role="status" class="muted"></p>
+      </section>
+    </div>
+    <section class="trail panel pad" aria-labelledby="activity">
+      <div class="row">
+        <h2 class="inline" id="activity" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-log"/></svg>Activity</h2>
+        <span class="key">Latest first · Local time</span>
+      </div>
+      <ol id="events"></ol>
+      <p class="muted" id="empty" hidden>No events recorded for this sample.</p>
+      <button class="quiet" id="more" hidden>Show all events</button>
+    </section>
+  </div>
+</main>
+<footer class="wrap muted inline">
+  <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+  <span>Isolated sample data only. The laptop route runs on this computer. New samples keep earlier files on disk.</span>
+</footer>
+<script nonce="__TOKEN__">
+'use strict';
+
+const token = document.querySelector('meta[name="jarvis-token"]').content;
+const el = id => document.getElementById(id);
+const show = (id, visible) => { el(id).hidden = !visible; };
+const text = (id, value) => { el(id).textContent = value; };
+const mode = () => document.querySelector('input[name="mode"]:checked').value;
+const routeName = { desktop: 'Desktop', laptop: 'Laptop (simulated)' };
+const titleFor = { ready: 'Ready', claimed: 'Confirmation missing', pending: 'Receipt pending', verified: 'Receipt recorded' };
+const clock = new Intl.DateTimeFormat(undefined, { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+let sample = null;
+let busy = false;
+let writePending = false;
+let requestedPause = null;
+let stale = true;
+let expanded = false;
+let selectedRoute = 'desktop';
+let expiryTimer = null;
+
+function setStatus(label, tone) {
+  text('status', label);
+  el('status').className = 'inline badge ' + tone;
+}
+
+function activeApproval() {
+  return sample?.approved && sample.phase === 'ready' && sample.expiresAt > Date.now();
+}
+
+function setControls() {
+  const idle = sample && !busy && !stale;
+  const allowed = idle && !sample.paused;
+  const ready = allowed && sample.phase === 'ready';
+  el('submit').disabled = busy && !(writePending && !requestedPause);
+  el('pause').disabled = !allowed && !(writePending && !requestedPause);
+  el('resume').disabled = !idle || !sample.paused;
+  el('reload').disabled = busy;
+  el('retry').disabled = busy;
+  el('new').disabled = !allowed;
+  el('approve').disabled = !ready || activeApproval();
+  el('revoke').disabled = !idle || !activeApproval();
+  el('scenario').disabled = !ready;
+  el('route').disabled = !ready || mode() === 'race';
+  el('run').disabled = !ready;
+  el('reconcile').disabled = !allowed || sample.phase !== 'claimed';
+  el('repair').disabled = !allowed || sample.phase !== 'pending' || !sample.copy || !!sample.receiptId;
+  el('replay').disabled = !allowed || sample.phase !== 'verified';
+  el('verify').disabled = !allowed || sample.phase !== 'verified';
+  el('console').setAttribute('aria-busy', String(busy));
+}
+
+function renderMode() {
+  const race = mode() === 'race';
+  el('route').value = race ? 'both' : selectedRoute;
+  const labels = { backup:'Run backup', race:'Race both routes', interrupt:'Interrupt backup' };
+  const hints = {
+    backup: 'Attempt one backup on the selected route. The laptop route is simulated locally.',
+    race: 'Two local workers compete for one approval. Only one should write the copy.',
+    interrupt: 'The worker exits after writing the file. Check the destination before repairing the receipt.'
+  };
+  text('hint', hints[mode()]);
+  text('run', activeApproval() ? labels[mode()] : 'Test blocked write');
+  el('run').classList.toggle('accent', !!activeApproval());
+  setControls();
+}
+
+function renderAccess() {
+  clearTimeout(expiryTimer);
+  const { paused, phase, expiresAt, verification } = sample;
+  const ready = phase === 'ready';
+  const approved = activeApproval();
+  show('pause', !paused);
+  show('resume', paused);
+  show('held', paused);
+  show('approve', ready && !approved && !paused);
+  show('revoke', approved);
+  show('scenario', ready && !paused);
+  show('next', !ready && !paused);
+  show('reconcile', phase === 'claimed');
+  show('repair', phase === 'pending');
+  show('replay', phase === 'verified');
+
+  if (paused) {
+    setStatus('Paused', 'warn');
+    text('permission', 'Writes paused');
+    text('grantHint', 'Last recorded state · ' + titleFor[phase]);
+  } else if (ready && approved) {
+    setStatus('One copy approved', 'ok');
+    text('permission', 'Single-use approval');
+    text('grantHint', 'For this workbook only. Expires at ' + clock.format(expiresAt) + '.');
+    expiryTimer = setTimeout(() => {
+      if (!busy && !stale) renderAccess();
+    }, Math.max(0, expiresAt - Date.now() + 30));
+  } else if (ready) {
+    setStatus('Approval required', 'warn');
+    text('permission', expiresAt && expiresAt <= Date.now() ? 'Approval expired' : 'No write approval');
+    text('grantHint', 'Test the block below or approve one backup for up to five minutes.');
+  } else {
+    text('permission', 'Approval used');
+    text('grantHint', 'This sample cannot be copied again.');
+    if (phase === 'claimed') {
+      setStatus(titleFor[phase], 'warn');
+      text('nextTitle', 'Check before retrying');
+      text('nextHint', 'Compare the destination with the original request. This check will not make another copy.');
+    } else if (phase === 'pending') {
+      setStatus(titleFor[phase], 'warn');
+      text('nextTitle', 'Partially saved');
+      text('nextHint', 'The copy matches. Authorize a separate write to add only the missing receipt.');
+    } else if (phase === 'verified') {
+      if (verification?.ok) setStatus('Independently verified', 'ok');
+      else if (verification) setStatus('Verification failed', 'error');
+      else setStatus(titleFor[phase], 'note');
+      text('nextTitle', 'Repeat protection');
+      text('nextHint', 'Try the same request again to test duplicate prevention. Use New sample for a different scenario.');
+    }
+  }
+  renderMode();
+}
+
+function renderEvidence() {
+  const { id, revision, bytes, sha256, route, copy, receiptId, verification } = sample;
+  text('copies', copy ? '1' : '0');
+  text('receipts', receiptId ? '1' : '0');
+  text('sample', id.slice(0, 8));
+  text('writer', routeName[route] || '—');
+  text('bytes', bytes + ' bytes');
+  text('revision', revision.slice(0, 12));
+  text('runId', id);
+  text('commit', revision);
+  text('hash', sha256);
+  text('receipt', receiptId || 'No receipt');
+  if (verification) {
+    el('proof').className = verification.ok ? 'ok' : 'error';
+    text('proof', verification.ok
+      ? 'The copy, approval, receipt and recorded Git build match.'
+      : 'Check failed. ' + verification.errors.join(' '));
+  } else {
+    el('proof').className = 'muted';
+    text('proof', 'After a receipt is recorded, check the copy and approval against the recorded Git build.');
+  }
+  renderTrail();
+}
+
+function renderTrail() {
+  const events = sample.events;
+  const visible = expanded ? events : events.slice(0, 5);
+  const list = el('events');
+  list.replaceChildren();
+  for (const event of visible) {
+    const item = document.createElement('li');
+    const time = document.createElement('time');
+    time.dateTime = new Date(event.at).toISOString();
+    time.textContent = clock.format(event.at);
+    const code = document.createElement('code');
+    code.textContent = event.code;
+    const message = document.createElement('p');
+    message.textContent = event.message;
+    item.append(time, code, message);
+    list.append(item);
+  }
+  show('empty', !events.length);
+  show('more', events.length > 5);
+  text('more', expanded ? 'Show fewer events' : 'Show ' + events.length + ' recent events');
+  el('more').setAttribute('aria-expanded', String(expanded));
+}
+
+function feedback(code, message) {
+  text('responseCode', code);
+  text('response', message);
+  el('responseCode').className = ['blocked','duplicate','pending','interrupted','paused'].includes(code) ? 'warn' : 'note';
+}
+
+const isWrite = action => ['backup', 'race', 'interrupt'].includes(action);
+
+async function send(action) {
+  const headers = { 'X-Jarvis': token };
+  const init = {headers, cache:'no-store', mode:'same-origin', redirect:'error', signal:AbortSignal.timeout(30000)};
+  if (action) {
+    const route = action === 'backup' && sample.phase === 'verified' ? sample.route : selectedRoute;
+    const payload = {action, route, id:sample.id};
+    if (isWrite(action)) payload.expectedApproved = !!activeApproval();
+    init.method = 'POST';
+    headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(payload);
+  }
+  const response = await fetch(action ? '/api/action' : '/api/state', init);
+  const data = await response.json();
+  if (!response.ok || data.error) throw new Error(data.error || 'Status unavailable.');
+  if (!data.state || !Object.hasOwn(titleFor, data.state.phase)) throw new Error('Unrecognized run state.');
+  return data;
+}
+
+// Keep Pause available during a write. Neither response can establish the final
+// state of both requests, so read the ledger after they have both settled.
+async function request(action, command = '') {
+  if (action === 'pause' && writePending && !requestedPause) {
+    requestedPause = send('pause').then(() => true, () => false);
+    setStatus('Pausing', 'warn');
+    answer('Pause requested. Waiting for the worker’s outcome.');
+    setControls();
+    return;
+  }
+  if (busy || (action && (!sample || stale))) return;
+  show('reply', false);
+  busy = true;
+  writePending = isWrite(action);
+  setControls();
+  setStatus(action === 'verify' ? 'Verifying' : 'Working', 'note');
+  try {
+    let data, error;
+    try { data = await send(action); } catch (e) { error = e; }
+    writePending = false;
+    if (requestedPause) {
+      command = 'stop';
+      const accepted = await requestedPause;
+      const outcome = data?.result?.message || 'Submission unconfirmed. Check the destination after resuming.';
+      data = await send();
+      if (data.state.id !== sample.id) throw new Error('Sample changed during pause. Check the previous run.');
+      if (!accepted || !data.state.paused) throw new Error('Pause unconfirmed. ' + outcome);
+      data.result = {code:'paused', message:'Paused. ' + outcome};
+    } else if (error) {
+      throw error;
+    }
+    if (sample?.id !== data.state.id) {
+      expanded = false;
+      selectedRoute = 'desktop';
+      document.querySelector('input[value="backup"]').checked = true;
+      document.querySelector('details').open = false;
+    }
+    sample = data.state;
+    stale = false;
+    if (command === 'logs') expanded = true;
+    show('error', false);
+    show('console', true);
+    renderAccess();
+    renderEvidence();
+    if (data.result) feedback(data.result.code, data.result.message);
+    else if (sample.events.length) feedback(sample.events[0].code, sample.events[0].message);
+    else feedback('Ready', 'No activity recorded.');
+    if (command) {
+      const latest = sample.events[0]?.code;
+      let prefix = command === 'logs' && latest ? 'Latest event · ' + latest + '. ' : '';
+      if (command === 'save' && data.result?.code === 'blocked') prefix = 'Backup blocked. ';
+      if (command === 'save' && data.result?.code === 'unknown') prefix = 'Outcome uncertain. Check the activity before continuing. ';
+      answer(prefix + nextStep(), command === 'logs');
+    }
+  } catch (error) {
+    stale = true;
+    setStatus('Refresh required', 'error');
+    text('problem', error.message + ' Refresh before continuing. No automatic retry.');
+    feedback('Unconfirmed', 'Displayed evidence may be out of date.');
+    if (command) answer('Status unconfirmed. Refresh before continuing.');
+    show('error', true);
+  } finally {
+    requestedPause = null;
+    busy = false;
+    setControls();
+  }
+}
+
+function answer(message, link = false) {
+  text('answer', message);
+  show('seeLog', link);
+  show('reply', true);
+}
+
+function nextStep() {
+  if (sample.paused) return 'Paused. Last recorded state · ' + titleFor[sample.phase] + '. Use Resume to continue manually.';
+  if (sample.phase === 'claimed') return 'Confirmation missing. Reconcile this sample before taking another action.';
+  if (sample.phase === 'pending') return 'Copy verified. Approve a receipt repair to finish without another copy.';
+  if (sample.phase === 'verified') {
+    if (!sample.copy || !sample.receiptId) return 'Evidence is incomplete. Verify this sample independently.';
+    return 'Copy and receipt recorded. Choose Verify independently to check the evidence and Git build.';
+  }
+  return activeApproval() ? 'One backup approved. Enter “Back up” to run it.' :
+    'No approved backup. Choose Approve one copy before saving the sample.';
+}
+
+// Local, exact phrases only. User-entered text is never sent to the server.
+const commands = new Map([
+  ['check the logs', 'logs'], ['continue where we left off', 'continue'],
+  ['save everything', 'save'], ['back up', 'save'], ['stop', 'stop']
+]);
+el('main').addEventListener('submit', event => {
+  event.preventDefault();
+  const phrase = el('command').value.trim().toLowerCase().replace(/[.!?]+$/, '');
+  const command = commands.get(phrase);
+  el('command').value = '';
+  if (!command) return answer('Use “Check the logs”, “Continue where we left off”, “Save everything”, “Back up” or “Stop”.');
+  if (busy && command !== 'stop') return answer('A request is active. Only “Stop” is available while a backup is running.');
+  if (command === 'logs' || command === 'continue') return request(undefined, command);
+  if (stale) return answer('Refresh status before issuing a command.');
+  if (sample.paused) return answer(nextStep());
+  if (command === 'stop') return request('pause', command);
+  if (sample.phase !== 'ready') return answer(nextStep());
+  return request('backup', command);
+});
+
+for (const id of ['new','pause','resume','approve','revoke','reconcile','repair','verify']) {
+  el(id).addEventListener('click', () => request(id));
+}
+el('route').addEventListener('change', () => { selectedRoute = el('route').value; });
+document.querySelectorAll('input[name="mode"]').forEach(input => input.addEventListener('change', renderMode));
+el('run').addEventListener('click', () => request(mode()));
+el('replay').addEventListener('click', () => request('backup'));
+el('retry').addEventListener('click', () => request());
+el('reload').addEventListener('click', () => request());
+el('more').addEventListener('click', () => { expanded = !expanded; renderTrail(); });
+request();
+</script>
+</body>
+</html>

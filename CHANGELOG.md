@@ -76,3 +76,10 @@
 - **Change** Added the [Stage 5 consolidated review](proposals/stage-5-review.md) and README link. It reconciles conflicting guidance, identifies enforcement and recovery gaps, consolidates evidence for 38 preferences and estimates the work remaining for a supervised launch.
 - **Verification** Checked the first ten Git records against their commits, the four Draft 2s, 27 source ranges, preference and exercise mappings, links, tables and effort totals. The drafts remain unchanged. Runtime behavior, 5C acceptance and offline recovery remain unverified.
 - **Recovery** Compare DEV-0011 with DEV-0010 to isolate the review, allowlist, README and log changes. Revise findings in a later logged commit and keep the cited baseline available.
+
+## DEV-0012 | 2026-12-18 | Build the isolated JARVIS enforcement beta
+
+- **Decision** Michael requested an isolated development beta and four enforcement checks, with the laptop contributing independent QA. Operational data, real backup targets, deployment and role changes stay outside scope.
+- **Change** Added the [local console, command line and tests](beta/README.md). Two worker processes share a single-use approval, a durable claim and a fixed synthetic destination. Recovery reconciles the actual copy before separately approved receipt repair. An independent reader verifies both the evidence and Git build.
+- **Verification** Preview checks covered denied writes, the worker race, both crash points, recovery and browser controls. The final build withheld a write before its files were committed. Strict full-suite and Git verification require the committed revision. The separate laptop model is not a physical two-host test.
+- **Recovery** Stop the local process and retain the ignored samples for inspection. Compare with DEV-0011. Record corrections in a new commit. No operational rollback is involved.

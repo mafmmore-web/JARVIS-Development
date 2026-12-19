@@ -4,6 +4,10 @@
 
 This private workspace holds development proposals, decisions and changes. Operational JARVIS runs separately. Nothing here deploys automatically.
 
+## Run the isolated beta
+
+Open [Start-JARVIS-Beta.cmd](Start-JARVIS-Beta.cmd) on Windows or run `node beta/server.mjs` from this directory. The [quick start and four scenarios](beta/README.md) use only synthetic workbooks and two local workers. The laptop route is simulated.
+
 **[Stage 5 consolidated review and launch plan](proposals/stage-5-review.md)** · DEV-0011 compares all four drafts, maps the 38 preferences and identifies the implementation and evidence needed before launch.
 
 ## Proposals

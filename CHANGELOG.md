@@ -97,3 +97,10 @@
 - **Change** Added the [JARVIS 3.2 assessment](proposals/jarvis-3.2.md), its README link and one allowlist entry. Compared four options, retained five roles, identified controls required with either platform and defined when a two-computer trial would justify OpenClaw.
 - **Verification** Matched DEV-0001 through DEV-0013 to their commits, checked the 38 preference mappings and confirmed the beta code and tests match DEV-0012. Checked links and tables against the development records and official OpenAI and OpenClaw sources. No runtime tests were run. Account availability, two-host enforcement, recovery and release remain unverified.
 - **Recovery** Compare the proposal and navigation changes with DEV-0013. Revise or withdraw the recommendation in a new logged change. The prior proposals and beta are intact. No operational rollback is needed.
+
+## DEV-0015 | 2026-12-18 | Test supervised desktop and laptop feasibility without OpenClaw
+
+- **Decision** Run only the isolated two-computer trial using ChatGPT and Skydive. Keep protected cross-device work on hold. No implementation for live use, operational access, deployment or transfer was authorized.
+- **Change** Added [the feasibility report](beta/FEASIBILITY.md), one allowlist entry and a README link. Documented the remote laptop export and readback, desktop console evidence and a host identity gap. No beta runtime changes.
+- **Verification** All 20 local tests passed. The laptop reported one synthetic PDF, refused a duplicate and matched the receipt and digest on a fresh read. The desktop recorded a denied write and a later pause with zero copies. A separate desktop worker accepted a laptop label. Machine-bound authority and a race between physical devices remain unverified.
+- **Recovery** Inspect DEV-0014 for the prior state. Repeat with fresh synthetic samples and a new action ID. Keep the test files outside version control and record corrections separately. No operational rollback is needed.

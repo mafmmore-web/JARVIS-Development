@@ -111,3 +111,10 @@
 - **Change** Added [Windows enrollment and a separate operator command](beta/README.md), signed single-use grants and receipts, enforcement before claim and write, and device tests. Removed browser approval and resume. Both race workers must use the enrolled computer.
 - **Verification** Five desktop preview checks passed for exclusive enrollment, stale and noninteractive approval, signed scope, a foreign device record and HTTP restrictions. Checked syntax, links, ignored identity storage and the staged changes. Full positive tests require the committed build. The trust boundary is the local Windows user.
 - **Recovery** Compare with DEV-0015. Keep old samples isolated. Do not move enrollment files or reuse old approvals. Use a fresh checkout and enrollment if the profile changes. Record any correction separately.
+
+## DEV-0017 | 2026-12-18 | Correct the sample identifier check
+
+- **Decision** Require the actual validation error before counting the isolated console test as passing.
+- **Change** Restored the missing `runDir` import in the integration test, checked a valid sample path and required the specific refusal for an invalid identifier. Runtime behavior is unchanged.
+- **Verification** The initial desktop run reported 28 passes, but review found that a missing import could satisfy the old generic exception assertion. The corrected console test passed on the enrolled desktop. A separate interactive decline left no approval, copy or receipt. Repeat the full suite on both computers using the corrected sources.
+- **Recovery** Compare the test with DEV-0016. Keep the stricter assertion for future builds. No operational rollback is needed.

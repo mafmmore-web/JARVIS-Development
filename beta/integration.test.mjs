@@ -6,7 +6,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { start } from './server.mjs';
-import { createRun, approve, execute, getState, resume } from './core.mjs';
+import { createRun, approve, execute, getState, resume, runDir } from './core.mjs';
 import { verify, verifyBuild } from './verify.mjs';
 
 import { identity } from './device.mjs';
@@ -44,7 +44,8 @@ test('Console limits execution to the active sample, explicit commands and local
   assert.equal((await request({...grant,destination:'another-file.csv'})).status,400);
   assert.equal((await request({...grant,route:'other'})).status,400);
   assert.equal((await request({...grant,id:randomUUID()})).status,409);
-  assert.throws(()=>runDir('../sample'));
+  assert.equal(runDir(basename(dir)),dir);
+  assert.throws(()=>runDir('../sample'),{name:'Error',message:'Invalid sample identifier.'});
   assert.equal(getState(dir).approved,false);
   const denied = await act('backup',{expectedApproved:false});
   assert.equal(denied.result.code,'blocked');

@@ -4,6 +4,8 @@
 
 This private workspace holds development proposals, decisions and changes. Operational JARVIS runs separately. Nothing here deploys automatically.
 
+**[Stage 5 consolidated review and launch plan](proposals/stage-5-review.md)** · DEV-0011 compares all four drafts, maps the 38 preferences and identifies the implementation and evidence needed before launch.
+
 ## Proposals
 
 - [Stage 5A — Simpler daily operation](proposals/stage-5a.md) · Draft 2 for review. DEV-0004 adds nine everyday preferences to the desktop-first direction in DEV-0002.

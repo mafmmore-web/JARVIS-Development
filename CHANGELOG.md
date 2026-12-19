@@ -69,3 +69,10 @@
 - **Change** Updated [Stage 5D Draft 2](proposals/stage-5d.md) and the README. The draft defines minor exceptions, independent retesting, concise reports, separate activation approval, an encrypted offline package, isolated reconstruction, refresh timing, retention of the previous verified version and targeted rollback.
 - **Verification** Matched the ten numbered choices to the agreed preferences and checked the 28 carried forward, release and recovery procedures, tables, local links and historical Git references. Stages 5A–5C remain unchanged. These checks covered the development documents only.
 - **Recovery** [Draft 1 at DEV-0009](https://github.com/mafmmore-web/JARVIS-Development/blob/50e394dc8a608833e905291e2f428c1a45093640/proposals/stage-5d.md) remains available. Record any revision in a new development commit.
+
+## DEV-0011 | 2026-12-18 | Review all four Stage 5 drafts and assess launch readiness
+
+- **Decision** Michael requested a consolidated review, implementation priorities and a launch estimate. Git traceability and hard-coded controls are requirements for the intended system. This review authorizes no implementation, testing on JARVIS or activation.
+- **Change** Added the [Stage 5 consolidated review](proposals/stage-5-review.md) and README link. It reconciles conflicting guidance, identifies enforcement and recovery gaps, consolidates evidence for 38 preferences and estimates the work remaining for a supervised launch.
+- **Verification** Checked the first ten Git records against their commits, the four Draft 2s, 27 source ranges, preference and exercise mappings, links, tables and effort totals. The drafts remain unchanged. Runtime behavior, 5C acceptance and offline recovery remain unverified.
+- **Recovery** Compare DEV-0011 with DEV-0010 to isolate the review, allowlist, README and log changes. Revise findings in a later logged commit and keep the cited baseline available.
